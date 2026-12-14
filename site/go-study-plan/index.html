@@ -1,0 +1,137 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go Zero-to-Hero Study Plan | GoPathshala</title><meta name="description" content="A 12-week Go curriculum covering data structures, algorithms, concurrency, design patterns and distributed systems."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Go Zero-to-Hero Study Plan</h1><p class="study-lead">A 12-week Go curriculum covering data structures, algorithms, concurrency, design patterns and distributed systems.</p><ol class="topic-grid"><li><h2><a href="/go-study-plan/go-foundations/">Go arrays, slices, maps and time complexity</a></h2></li><li><h2><a href="/go-study-plan/linear-data-structures/">Go stacks, queues, linked lists and channels</a></h2></li><li><h2><a href="/go-study-plan/trees-and-caches/">Go search trees, read-write locks and TTL caches</a></h2></li><li><h2><a href="/go-study-plan/graphs-and-parallel-bfs/">Go graphs, sparse matrices and parallel traversal</a></h2></li><li><h2><a href="/go-study-plan/sorting-and-search/">Go sorting, search, probabilistic algorithms and MapReduce</a></h2></li><li><h2><a href="/go-study-plan/concurrency-and-runtime/">Go concurrency, pipelines, context and the memory model</a></h2></li><li><h2><a href="/go-study-plan/design-patterns/">Go interfaces, SOLID and design patterns</a></h2></li><li><h2><a href="/go-study-plan/distributed-systems/">Distributed systems, APIs and production architecture in Go</a></h2></li></ol><p><a href="/go-study-plan/references/">Study plan references</a></p><details><summary>Read the original overview and 12-week schedule</summary><pre class="plan-text">Zero-to-Hero Go Data Structures,
+Concurrency, and System Architecture
+Study Plan
+This study plan takes you from foundational Go syntax and memory layouts to concurrent data
+structures, distributed systems, and production microservices architecture, uniting classic
+data-structure problems with Go's Communicating Sequential Processes (CSP) concurrency
+model
+1
+
+. Each module is structured as a standalone website topic page containing a plain-English
+mental model, a vector-ready Mermaid diagram, subtle runtime traps, a unified Go coding
+exercise combining data structures with concurrency, and verified practice links across
+LeetCode, HackerRank, HackerEarth, AMCAT prep, and the Go Playground.
+Because this guide is delivered strictly as text without file-generation, web-browsing, or live
+compiler tools, binary .pdf files, raster image attachments (PNG/JPG), and dynamically saved
+go.dev/play/p/... share URLs cannot be generated directly. Instead, every topic provides valid
+Mermaid diagram blocks that render as sharp vector graphics on any Markdown website and
+print cleanly to topic-wise PDFs, self-contained Go programs ready to paste into the official Go
+Playground
+4
+
+, and verified URLs drawn strictly from the underlying technical references so no guessed or
+broken links appear.
+Suggested 12-Week Zero-to-Hero Roadmap
+The suggested 12-week pacing below organizes eight progressive modules so that every data
+structure is paired immediately with the concurrency primitives and architectural patterns
+required to keep it safe and fast in production
+1
+
+.
+
+
+                                                                           Unified Go
+                                                  Core Data
+                                                                           Concurrency &amp;
+    Pacing                Module                  Structures &amp;
+                                                                           Architecture
+                                                  Algorithms
+                                                                           Focus
+                                                        Loop variable
+                                 Arrays, Slices, 2D     semantics (Go
+                                 Slices, Maps, Big-O    1.22+),
+            Module 1: Go         Complexity             sync.WaitGroup,
+Weeks 1–2   Foundations &amp;                               Swiss Table maps
+            Memory Layouts
+                                 1
+                                                        7
+
+
+
+
+                                 Singly/Doubly          Channel-synchroniz
+                                 Linked Lists,          ed queues, buffered
+                                 Circular Rings,        vs unbuffered
+            Module 2: Linear     Sets, Stacks,          channels, worker
+Weeks 3–4   Structures &amp;         Queues, Heaps          pools
+            Channels
+
+                                 2                      2
+
+
+
+
+                                 Binary Search
+                                                        sync.RWMutex
+                                 Trees, AVL,
+                                                        read/write lock
+                                 Red-Black, B/B+
+            Module 3:                                   granularity, TTL
+                                 Trees, Dictionaries,
+Weeks 5–6   Non-Linear Trees &amp;                          cache eviction
+                                 TreeSets
+            TTL Caches
+                                                        1
+                                 1
+
+
+
+
+                                 Adjacency Lists,       Multithreaded BFS
+            Module 4: Graphs &amp;   Incidence Matrices,    Web Crawler,
+Weeks 7–8   Sparse               Social/Knowledge       visited-set locking,
+            Representations      Graphs, Sparse         semaphore-bounde
+                                 List-of-Lists          d concurrency
+                                2                    11
+
+
+
+
+                                Sorting (Merge,
+                                Quick, Shell),       MapReduce
+                                Search (Binary,      CommandTree
+                                Interpolation),      composite, bounded
+          Module 5: Classic &amp;   Backtracking,        parallel
+Week 9    Probabilistic         Count-Min Sketch,    divide-and-conquer
+          Algorithms            Reservoir Sampling
+
+                                                     1
+                                1
+
+
+
+
+                                                     context.Context
+                                Pipelines,
+                                                     cancellation, race
+                                Fan-In/Fan-Out,
+                                                     detector, tri-color
+          Module 6:             Semaphores,
+                                                     mark-and-sweep
+Week 10   Concurrency           Barrier Sync
+                                                     GC
+          Mastery &amp; Runtime
+                                1
+                                                     1
+
+
+
+
+                                Interfaces,
+                                Embedding,           sync.Once
+                                Factory, Builder,    singleton, iTable
+          Module 7: Go OOP,     Adapter, Bridge,     dispatch, Hystrix
+Week 11   SOLID &amp; Design        Composite,           circuit breaker
+          Patterns              Decorator, State
+
+                                                     1
+                                1
+                                                    Consistent Hashing,      CAP &amp; Quorums,
+                                                    Log-Structured           Raft/Paxos,
+                                                    Merge Trees,             Kafka/NSQ,
+                           Module 8:                Inverted Indices,        REST/GraphQL/Go
+    Week 12                Distributed Systems      Normalized/Sharde        kit, Travel Case
+                           &amp; Production             d Schemas                Study
+
+
+                                                    1                        1</pre></details></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

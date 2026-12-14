@@ -1,0 +1,32 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apply a duplicate event only once | GoPathshala</title><meta name="description" content="Implement an in-memory event consumer that applies a delta only once for a given event ID, even with simultaneous duplicate deliveries."><link rel="canonical" href="https://gopathshala.pages.dev/practice/apply-a-duplicate-event-only-once/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><script src="/shikshak-client.js" defer></script></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/search/">Search</a><a href="/shikshak/">GoShikshak</a></nav></header><main id="main"><p><a href="/practice/">All practice problems</a> · <a href="/topics/backend-architecture-and-transactional-outbox/">Read the topic guide</a></p><h1>Apply a duplicate event only once</h1><p class="result-kind">Advanced</p><section class="study-card"><h2>Problem</h2><p>Implement an in-memory event consumer that applies a delta only once for a given event ID, even with simultaneous duplicate deliveries.</p><h2>Common trap</h2><p>A separate read of seen followed later by an update makes a race in business logic. The ID marker and the state change must share one atomic boundary. For a database-backed service, use a transaction and a unique constraint. In-memory state does not survive a restart.</p><details><summary>Show a hint</summary><p>Guard the ID set and the balance with the same mutex. Test duplicate concurrent calls and assert the business effect rather than the number of deliveries.</p></details><h2>Complexity</h2><p>Expected O(1) time per event and O(k) space for k unique event IDs.</p><details><summary>Reveal Go solution and tests</summary><p>Save as example_test.go and run <code>go test example_test.go</code>.</p><pre><code id="study-code">package main
+import (
+ &quot;sync&quot;
+ &quot;testing&quot;
+)
+
+type consumer struct {
+ mu sync.Mutex
+ seen map[string]bool
+ total int
+}
+
+func (c *consumer) apply(id string, delta int) {
+ c.mu.Lock()
+ defer c.mu.Unlock()
+ if c.seen[id] { return }
+ if c.seen == nil { c.seen = map[string]bool{} }
+ c.total += delta
+ c.seen[id] = true
+}
+
+func TestDuplicateDelivery(t *testing.T) {
+ var c consumer
+ var group sync.WaitGroup
+ for i := 0; i &lt; 16; i++ {
+  group.Add(1)
+  go func() { defer group.Done(); c.apply(&quot;event-001&quot;, 7) }()
+ }
+ group.Wait()
+ c.apply(&quot;event-002&quot;, 5)
+ if c.total != 12 { t.Fatalf(&quot;got %d, want 12&quot;, c.total) }
+}</code></pre><button type="button" data-copy>Copy example</button><p id="copy-feedback" role="status"></p></details></section><section class="study-card"><h2>References</h2><p>Hands-On Software Architecture with Golang, chapter 6 · PDF pp. 205–208, delivery semantics</p><ul><li><a href="https://go.dev/doc/database/execute-transactions">Official technical reference</a></li><li><a href="/topics/backend-architecture-and-transactional-outbox/">GoPathshala worked lesson</a></li></ul></section></main><footer><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>

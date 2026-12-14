@@ -1,0 +1,204 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go arrays, slices, maps and time complexity | GoPathshala</title><meta name="description" content="Study-plan module 1 on Go arrays, slices, maps and time complexity, including practical traps, a Go coding challenge and practice references."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/go-foundations/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Go arrays, slices, maps and time complexity</h1><p><a href="/go-study-plan/">All study-plan modules</a></p><h2>Module 1: Go Foundations, Complexity, Arrays, Slices, and Maps</h2><section class="plan-section"><h3>Plain-English Mental Model</h3><pre class="plan-text">Think of a Go array as a fixed row of lockers bolted to the floor: passing an array to a function
+copies every locker and its contents, which becomes expensive as arrays grow
+2
+
+. A slice is not the lockers themselves; it is a lightweight three-field descriptor (a pointer to an
+array segment, its current length len, and its maximum capacity cap) pointing into an underlying
+array
+1
+
+. A map is Go's built-in hash table—similar to a library catalog that jumps straight to a record in
+average O(1) time, backed in newer Go releases by Swiss Tables for faster probing and cache
+efficiency
+1
+
+.</pre></section><section class="plan-section"><h3>Related Topics and Tricky Traps</h3><pre class="plan-text">Two memory traps catch nearly every Go beginner off guard. First, re-slicing via s = s[2:4] does
+not copy data; it creates a new header pointing into the original backing array
+5
+
+. Keeping a two-element sub-slice of a large array prevents the garbage collector from
+reclaiming the rest of that array, while calling append when len &lt; cap mutates the shared
+backing array in place and silently overwrites sibling slices
+5
+
+. Using slices.Delete or an explicit copy into a freshly allocated slice isolates mutations cleanly
+5
+
+. Second, new(T) only allocates zeroed storage and returns *T, whereas make() initializes
+internal runtime descriptors for slices, maps, and channels
+1
+
+. Reading from a nil map safely returns the zero value, but writing to a nil map triggers an
+immediate runtime panic
+1
+
+.
+Concurrency bugs around loops and iteration also changed significantly in modern Go. Prior to
+Go 1.22, a for loop reused a single memory address for its loop variable, causing goroutines
+spawned inside the loop to observe the final value rather than each iteration's value
+8
+
+. Beginning in Go 1.22, each iteration creates fresh per-iteration variables and supports integer
+ranging (for i := range 10)
+8
+
+. Starting in Go 1.23, for-range also supports iterator functions via the iter package alongside
+helpers such as slices.Sorted(maps.Keys(m)) for deterministic ordered map traversal
+20
+
+.</pre></section><section class="plan-section"><h3>Unified Coding Challenge: Concurrent Slice Partition and Safe Map</h3><pre class="plan-text">Aggregation
+This program splits a slice into independent chunks, computes squares of even values
+concurrently with sync.WaitGroup, protects map writes with sync.Mutex, and prints sorted keys
+deterministically. Paste and run it in https://go.dev/play/
+4
+
+:
+
+
+    Go‎
+    package main
+
+    import (
+    ​      &quot;fmt&quot;
+    ​      &quot;slices&quot;
+    ​      &quot;sync&quot;
+    )
+ func main() {
+ ​      nums := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+ ​      mid := len(nums) / 2
+ ​      chunks := [][]int{nums[:mid], nums[mid:]}
+
+ ​      var wg sync.WaitGroup
+ ​      var mu sync.Mutex
+ ​      squares := make(map[int]int)
+
+ ​      for _, chunk := range chunks {
+ ​      ​      wg.Add(1)
+ ​      ​      go func(c []int) {
+ ​      ​      ​      defer wg.Done()
+ ​      ​      ​      for _, v := range c {
+ ​      ​      ​      ​      if v%2 == 0 {
+ ​      ​      ​      ​      ​      mu.Lock()
+ ​      ​      ​      ​      ​      squares[v] = v * v
+ ​      ​      ​      ​      ​      mu.Unlock()
+ ​      ​      ​      ​      }
+ ​      ​      ​      }
+ ​      ​      }(chunk)
+ ​      }
+ ​      wg.Wait()
+
+ ​      keys := make([]int, 0, len(squares))
+ ​      for k := range squares {
+ ​      ​      keys = append(keys, k)
+ ​      }
+ ​      slices.Sort(keys)
+ ​      for _, k := range keys {
+ ​      ​      fmt.Printf(&quot;%d -&gt; %d\n&quot;, k, squares[k])
+ ​      }
+ }</pre></section><section class="plan-section"><h3>Practice and Reference Links</h3><pre class="plan-text">Resource Type                Topic / Problem               Verified Link
+
+
+
+                                                            https://go.dev/tour/
+                              Tour of Go (Basics, Slices,
+ Official Go Docs
+                              Maps, Concurrency)
+                                                            3
+                                               https://go.dev/blog/slices-int
+                                               ro
+                   Go Slices: Usage and
+Official Go Blog
+                   Internals
+                                               5
+
+
+
+
+                                               https://go.dev/blog/generic-
+                                               slice-functions
+                   Generic Slice Functions
+Official Go Blog
+                   (slices.Delete)
+                                               19
+
+
+
+
+                                               https://go.dev/blog/maps
+
+
+                                               6
+
+
+                   Go Maps in Action &amp; Swiss
+Official Go Blog                               and
+                   Tables
+                                               https://go.dev/blog/swisstabl
+                                               e
+
+
+                                               7
+
+
+
+
+                                               https://go.dev/doc/go1.22
+
+
+
+                   Go 1.22 Loop Variables &amp;
+                                               8
+Release Notes
+                   Go 1.23 Iterators
+
+                                               and
+                                               https://go.dev/blog/go1.23
+                                             20
+
+
+
+
+                                             https://go.dev/play/
+                Interactive Sandbox to Run
+Go Playground
+                Snippets
+                                             4
+
+
+
+
+                                             https://www.hackerearth.co
+                                             m/practice/data-structures/a
+                1-D Arrays Practice          rrays/1-d/practice-problems/
+HackerEarth
+                Problems
+                                             21
+
+
+
+
+                                             https://www.hackerearth.co
+                                             m/practice/algorithms/dyna
+                                             mic-programming/2-dimensi
+                                             onal/practice-problems/algo
+                Arrays and Sums (2-D         rithm/array-and-sums-6e5e
+HackerEarth
+                DP/Subset Sum)               7323/
+
+
+                                             22
+
+
+
+
+                                             https://www.hackerrank.com
+                Data Structures Domain       /domains/data-structures
+HackerRank      (Arrays, Dynamic Array,
+                Sparse Arrays)
+                                             23
+                                                                   https://prepinsta.com/amcat
+                                                                   /coding-questions-and-answ
+                                  AMCAT Coding Questions           ers/
+    AMCAT Prep
+                                  &amp; Answers
+                                                                   24</pre></section><p><a href="/learn/arrays-and-slices/">Read the related GoPathshala lesson</a> · <a href="https://go.dev/play/">Open Go Playground</a> · <a href="/go-study-plan/references/">Study plan references</a></p></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

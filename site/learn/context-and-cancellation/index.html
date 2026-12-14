@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A context signals when work should stop. A goroutine needs to watch ctx.Done and return. Call the cancel function when the operation no longer needs its context.">
+<link rel="canonical" href="https://gopathshala.pages.dev/learn/context-and-cancellation/">
+<meta property="og:site_name" content="GoPathshala">
+<meta property="og:title" content="Context and cancellation in Go | GoPathshala">
+<meta property="og:description" content="A context signals when work should stop. A goroutine needs to watch ctx.Done and return. Call the cancel function when the operation no longer needs its context.">
+<!-- Insert your verified publisher's ad tag here. -->
+<title>Context and cancellation in Go | GoPathshala</title>
+<style>
+:root{color-scheme:dark;--bg:#10171b;--panel:#172226;--line:#2b3a40;--ink:#eff5f4;--muted:#adc1c4;--mint:#92ecd2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer}a{color:var(--mint)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+header{border-bottom:1px solid var(--line);background:#121c20}.bar,.layout{max-width:1320px;margin:auto}.bar{padding:18px clamp(18px,4vw,52px);display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.025em}.mark{background:var(--mint);color:#101f1e;border-radius:9px;padding:3px 9px;font-family:monospace}.progress{font-size:.86rem;color:var(--muted);display:flex;align-items:center;gap:10px}progress{width:90px;accent-color:var(--mint)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(28px,5vw,76px);padding:32px clamp(18px,4vw,52px) 60px}aside{border-right:1px solid var(--line);padding-right:20px}aside input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:9px 12px}nav h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:20px 0 6px}nav a{display:flex;justify-content:space-between;text-decoration:none;color:var(--ink);padding:5px 9px;border-radius:6px;font-size:.92rem}nav a:hover,nav [aria-current]{background:#233634;color:var(--mint)}.check{color:var(--mint)}
+main{min-width:0;max-width:900px}.track{color:var(--mint);font-size:.8rem;text-transform:uppercase;letter-spacing:.13em;margin:0}h1{font-size:clamp(2.4rem,6vw,4.5rem);line-height:1.05;letter-spacing:-.06em;margin:10px 0 16px}h2{font-size:1.15rem;line-height:1.3}p{margin:8px 0 14px}.intro{font-size:1.12rem;color:var(--muted);max-width:67ch}.card{margin-block:22px;padding:17px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.card h2{margin:0 0 7px}.card p{margin:0}.flow{padding:0;margin:12px 0 22px;list-style:none;display:flex;align-items:stretch;gap:22px}.flow li{position:relative;flex:1;display:grid;align-content:center;padding:12px;background:#1b302f;border:1px solid #355653;border-radius:8px;color:#d3faee;line-height:1.35;font-size:.92rem}.flow li+li::before{content:'→';position:absolute;left:-19px;top:50%;transform:translateY(-50%);color:var(--mint)}
+.code{background:#0b1216;border:1px solid var(--line);border-radius:12px;overflow:hidden}.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.code-head h2{margin:0}pre{margin:0;padding:16px;overflow:auto;color:#c4f5e5;font-size:.9rem;tab-size:4}code{font-family:Consolas,monospace}.output{margin:4px 0 18px;padding:9px 13px;border-left:2px solid #52766f;color:var(--ink)}details{margin-top:13px}summary{cursor:pointer;color:var(--muted)}footer{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}button,.action{border:1px solid #4c6268;background:#1a292e;color:var(--ink);border-radius:7px;padding:6px 12px;text-decoration:none;font-size:.9rem}.primary{background:var(--mint);border-color:var(--mint);color:#102522;font-weight:700}.status{font-size:.85rem;color:var(--muted);margin-top:10px}.empty{color:var(--muted)}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:25px}aside{border:0;padding:0}nav{max-height:185px;overflow:auto}main{scroll-margin-top:12px}.flow{flex-direction:column;gap:18px}.flow li+li::before{content:'↓';left:14px;top:-20px;transform:none}.bar{flex-wrap:wrap}progress{width:75px}}
+.challenge h3{font-size:1rem;margin:5px 0 8px}.sample{display:grid;grid-template-columns:max-content 1fr;gap:5px 16px;margin-block:12px}.sample dt{color:var(--mint);font-size:.9rem}.sample dd{margin:0;overflow-wrap:anywhere;font: .9rem/1.6 Consolas,monospace}.challenge details p{margin-top:8px}.card ul{padding-left:20px;margin:6px 0 0}@media(max-width:420px){.sample{grid-template-columns:1fr}}
+</style>
+<meta property="og:url" content="https://gopathshala.pages.dev/learn/context-and-cancellation/"><link rel="stylesheet" href="/account.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GoPathshala","item":"https://gopathshala.pages.dev/"},{"@type":"ListItem","position":2,"name":"Context and cancellation","item":"https://gopathshala.pages.dev/learn/context-and-cancellation/"}]}</script>
+<link rel="stylesheet" href="/learning.css">
+<link rel="icon" href="/gopathshala-icon.png"></head>
+<body>
+<header><div class="bar"><a class="brand" href="/" style="color:inherit;text-decoration:none"><span class="mark">Go</span> GoPathshala</a><div class="lesson-actions"><div id="account-mount"></div><div class="progress"><progress id="progress" aria-label="Lesson progress"></progress><span id="count"></span></div></div></div></header>
+<div class="layout">
+<aside><input id="search" type="search" placeholder="Find a lesson" aria-label="Find a lesson" aria-controls="lessons"><nav id="lessons" aria-label="Course lessons"><h2>Start here</h2><a href="/learn/hello-go/">Hello, Go</a><a href="/learn/variables-and-types/">Variables and types</a><a href="/learn/conditions/">Conditions</a><a href="/learn/loops/">Loops</a><a href="/learn/functions/">Functions</a><h2>Core Go</h2><a href="/learn/arrays-and-slices/">Arrays and slices</a><a href="/learn/maps/">Maps</a><a href="/learn/strings-and-runes/">Strings and runes</a><a href="/learn/structs-and-methods/">Structs and methods</a><a href="/learn/pointers/">Pointers</a><a href="/learn/interfaces/">Interfaces</a><a href="/learn/errors-and-defer/">Errors and defer</a><a href="/learn/generics/">Generics</a><h2>Data structures</h2><a href="/learn/stacks/">Stacks</a><a href="/learn/queues/">Queues</a><a href="/learn/linked-lists/">Linked lists</a><a href="/learn/binary-trees/">Binary trees</a><a href="/learn/graphs-and-bfs/">Graphs and BFS</a><h2>Concurrency</h2><a href="/learn/goroutines-and-channels/">Goroutines and channels</a><a href="/learn/waitgroup-and-mutex/">WaitGroup and mutex</a><a href="/learn/context-and-cancellation/">Context and cancellation</a><a href="/learn/bounded-worker-pools/">Bounded worker pools</a><a href="/learn/buffered-channels-and-select/">Buffered channels and select</a><a href="/learn/race-detection/">Race detection</a><h2>Backend Go</h2><a href="/learn/json/">JSON</a><a href="/learn/http-handlers/">HTTP handlers</a><a href="/learn/sql-transactions/">SQL transactions</a><a href="/learn/table-driven-tests/">Table-driven tests</a><a href="/learn/build-an-api-endpoint/">Build an API endpoint</a></nav></aside>
+<main id="lesson" tabindex="-1"><p class="track">Concurrency</p><h1>Context and cancellation</h1><p class="intro">A context signals when work should stop. A goroutine needs to watch ctx.Done and return. Call the cancel function when the operation no longer needs its context.</p><section class="card"><h2>Everyday example</h2><p>A user closes a page while an order worker is waiting to publish its result.</p></section><h2>How it works</h2><ol class="flow"><li>Start worker</li><li>Cancel request</li><li>Worker exits and caller waits</li></ol><section class="code"><div class="code-head"><h2>Go example</h2></div><pre><code>package main
+
+import (
+	&quot;context&quot;
+	&quot;fmt&quot;
+)
+
+func main() {
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	results := make(chan string)
+	go func() {
+		defer close(done)
+		select {
+		case results &lt;- &quot;order ready&quot;:
+		case &lt;-ctx.Done():
+		}
+	}()
+	cancel()
+	&lt;-done
+	fmt.Println(&quot;Worker stopped&quot;)
+}</code></pre></section><details><summary>Expected output</summary><pre class="output">Worker stopped</pre></details><section class="card"><h2>Try it yourself</h2><p>Add a timeout with context.WithTimeout and still call cancel.</p></section><section class="card"><h2>Coding question</h2><h3>Cancel a blocked producer</h3><p>Stream a slice of IDs through an unbuffered channel. After reading the first ID, cancel and verify that the producer exits.</p><dl class="sample"><dt>Sample input</dt><dd>IDs [10, 20, 30], cancel after reading 10</dd><dt>Expected result</dt><dd>10, then producer exit</dd></dl><details><summary>Show hint</summary><p>Select between sending and ctx.Done. Close a done channel when the goroutine returns.</p></details></section><section class="card"><h2>Official Go references</h2><a href="https://pkg.go.dev/context">Read the Go guide for this lesson</a></section></main>
+</div>
+<script src="/app.js" defer></script>
+<script src="/account.js" defer></script>
+<footer class="site-info"><p><a href="/topics/">Deep dives</a> · <a href="/search/">Search</a> · <a href="/shikshak/">Ask GoShikshak</a></p><a href="/">GoPathshala</a><a href="/questions/">Go engineering Q&amp;A</a><a href="/about/">About the course</a><a href="/privacy/">Privacy and advertising</a></footer>
+<script src="/lesson-console.js" defer></script>
+</body>
+</html>

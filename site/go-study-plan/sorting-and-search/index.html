@@ -1,0 +1,145 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go sorting, search, probabilistic algorithms and MapReduce | GoPathshala</title><meta name="description" content="Study-plan module 5 on Go sorting, search, probabilistic algorithms and MapReduce, including practical traps, a Go coding challenge and practice references."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/sorting-and-search/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Go sorting, search, probabilistic algorithms and MapReduce</h1><p><a href="/go-study-plan/">All study-plan modules</a></p><h2>Module 5: Classic Algorithms, Probabilistic Structures, and MapReduce Concurrency</h2><section class="plan-section"><h3>Plain-English Mental Model</h3><pre class="plan-text">Algorithm selection dictates whether a workload finishes in hours or weeks: in a textbook
+1-million-element sorting comparison assuming 1 millisecond per operation, quadratic O(n^2)
+Bubble Sort would take over 10 days whereas O(n log n) Quicksort completes in around 5
+hours
+1
+
+. On sorted, uniformly spaced arrays, Interpolation Search estimates the target offset like
+opening a dictionary near a letter rather than splitting blindly at the midpoint, reaching O(log log
+n) average time
+2
+
+. At massive scale where exact frequency maps exceed RAM, Count-Min Sketch projects
+updates across d independent hash rows as a compact frequency table, while Reservoir
+Sampling maintains a fair k-element random sample in one pass (where each of n streamed
+items survives with uniform probability k/n)
+1
+
+. In Go, concurrent divide-and-conquer and MapReduce workflows fit cleanly into a composable
+CommandTree whose leaf mappers run in goroutines and feed upstream reducers over
+channels
+1
+
+.</pre></section><section class="plan-section"><h3>Related Topics and Tricky Traps</h3><pre class="plan-text">Three algorithmic edge cases frequently break otherwise clean implementations. First, picking
+an unrandomized endpoint pivot in Quicksort causes worst-case O(n^2) behavior on
+already-sorted inputs, and launching goroutines on every recursive split in parallel Merge Sort or
+Quicksort swamps the scheduler with tiny tasks unless gated by a depth or slice-length cutoff
+1
+
+. Second, Interpolation Search computes mid = low + ((element - elements[low]) * (high -
+low)) / (elements[high] - elements[low])
+2
+
+; equal boundary elements trigger division by zero unless guarded, and exponentially skewed
+distributions degrade lookup to O(n). Third, recursive backtracking functions that append to a
+shared slice must copy the slice before saving a solution, because sub-calls overwrite the
+shared backing array
+2
+
+.</pre></section><section class="plan-section"><h3>Unified Coding Challenge: Depth-Bounded Parallel Merge Sort</h3><pre class="plan-text">This program implements parallel divide-and-conquer Merge Sort with a recursion-depth cutoff
+so goroutine creation stays bounded while large halves run concurrently
+1
+
+. Paste into https://go.dev/play/
+4
+
+:
+
+
+    Go‎
+    package main
+
+    import (
+    ​      &quot;fmt&quot;
+    ​      &quot;sync&quot;
+    )
+
+    func merge(left, right []int) []int {
+    ​      res := make([]int, 0, len(left)+len(right))
+    ​      i, j := 0, 0
+ ​     for i &lt; len(left) &amp;&amp; j &lt; len(right) {
+ ​     ​      if left[i] &lt;= right[j] {
+ ​     ​      ​      res = append(res, left[i])
+ ​     ​      ​      i++
+ ​     ​      } else {
+ ​     ​      ​      res = append(res, right[j])
+ ​     ​      ​      j++
+ ​     ​      }
+ ​     }
+ ​     res = append(res, left[i:]...)
+ ​     return append(res, right[j:]...)
+ }
+
+ func parallelMergeSort(arr []int, maxDepth int) []int {
+ ​      if len(arr) &lt;= 1 {
+ ​      ​      return arr
+ ​      }
+ ​      mid := len(arr) / 2
+ ​      if maxDepth &lt;= 0 || len(arr) &lt; 4 {
+ ​      ​      return merge(parallelMergeSort(arr[:mid], 0),
+ parallelMergeSort(arr[mid:], 0))
+ ​      }
+
+ ​     var left, right []int
+ ​     var wg sync.WaitGroup
+ ​     wg.Add(1)
+ ​     go func() {
+ ​     ​      defer wg.Done()
+ ​     ​      left = parallelMergeSort(arr[:mid], maxDepth-1)
+ ​     }()
+ ​     right = parallelMergeSort(arr[mid:], maxDepth-1)
+ ​     wg.Wait()
+ ​     return merge(left, right)
+ }
+
+ func main() {
+ ​      data := []int{34, 7, 23, 32, 5, 62, 1, 19, 88, 3}
+ ​      fmt.Println(&quot;Parallel Sorted:&quot;, parallelMergeSort(data, 2))
+ }</pre></section><section class="plan-section"><h3>Practice and Reference Links</h3><pre class="plan-text">Resource Type               Topic / Problem               Verified Link
+                                               https://go.dev/blog/pipelines
+                  Pipelines and Bounded
+Go Blog
+                  Parallelism
+                                               14
+
+
+
+
+                                               https://www.scribd.com/doc
+                                               ument/969470144/DSA-30-
+                  Sorting, Binary Search,      Days-Challenge-1
+DSA 30-Day List   Backtracking (N-Queens,
+                  Sudoku, Word Search)
+                                               38
+
+
+
+
+                                               https://github.com/cookingk
+                                               ode/worktree
+                  CommandTree
+Case Study Repo
+                  MapReduce Composite
+                                               1
+
+
+
+
+                                               https://github.com/PacktPub
+                                               lishing/Learn-Data-Structure
+                  Chapter 8 Classic            s-and-Algorithms-with-Gola
+                  Algorithms (quick_sort.go,   ng
+Book Source
+                  merge_sort.go,
+                  interpolation_search.go)
+                                               2
+
+
+
+
+                                               https://hackernoon.com/sort
+                                               ing-algorithms-primer-374b
+                                               83f3ba09
+Further Reading   Sorting Algorithms Primer
+
+                                               2</pre></section><p><a href="/topics/algorithm-complexity-and-binary-search/">Read the related GoPathshala lesson</a> · <a href="https://go.dev/play/">Open Go Playground</a> · <a href="/go-study-plan/references/">Study plan references</a></p></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

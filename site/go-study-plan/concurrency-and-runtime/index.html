@@ -1,0 +1,226 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go concurrency, pipelines, context and the memory model | GoPathshala</title><meta name="description" content="Study-plan module 6 on Go concurrency, pipelines, context and the memory model, including practical traps, a Go coding challenge and practice references."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/concurrency-and-runtime/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Go concurrency, pipelines, context and the memory model</h1><p><a href="/go-study-plan/">All study-plan modules</a></p><h2>Module 6: Go Concurrency Mastery, Pipelines, Context, and Memory Model</h2><section class="plan-section"><h3>Plain-English Mental Model</h3><pre class="plan-text">Traditional multi-threaded code shares memory guarded by locks—a design prone to deadlocks
+when two threads acquire MutexA and MutexB in opposite orders
+1
+
+. Go follows Communicating Sequential Processes (CSP): share memory by communicating
+over channels
+1
+
+. A Pipeline links stages via channels where each stage closes its outbound channel when
+finished and reads until inbound channels close
+14
+
+. When a caller cancels early or hits a timeout, context.Context propagates a Done()
+cancellation signal down a tree of derived contexts so worker goroutines exit instead of leaking
+14
+
+. At the runtime level, Go's tri-color concurrent mark-and-sweep Garbage Collector colors
+objects white, grey, and black alongside running code, avoiding long stop-the-world pauses—a
+change shown in production server graphs shared by Alan Shreve to reduce GC pause times by
+up to 85%
+1
+
+.</pre></section><section class="plan-section"><h3>Related Topics and Tricky Traps</h3><pre class="plan-text">Goroutine leaks are among the quietest production bugs in Go: if a receiver stops reading early
+and exits, any sender blocked on an unbuffered channel stays stuck in memory forever
+14
+
+. Always pair channel sends with a select on &lt;-ctx.Done() or &lt;-done, or allocate enough buffer
+capacity for every expected send
+14
+
+. Keep context.Context as an explicit first parameter on request-scoped functions rather than
+storing it inside struct fields, which obscures per-call lifetimes
+40
+. Never close a channel from the receiver side or close a channel twice (which panics), and
+leverage the rule that reading or writing a nil channel blocks forever to cleanly disable finished
+cases inside a multi-channel select loop
+14
+
+. Always verify concurrent code under go test -race against Go's Memory Model
+happens-before guarantees
+2
+
+.</pre></section><section class="plan-section"><h3>Unified Coding Challenge: LeetCode 1114 (Print in Order) and 1117</h3><pre class="plan-text">(Building H2O) via Go Channels
+Instead of OS mutexes or condition variables, this solution uses Go channels as 1-step
+synchronization handoffs and molecular barriers
+15
+
+. Paste into https://go.dev/play/
+4
+
+:
+
+
+    Go‎
+    package main
+
+    import (
+    ​      &quot;fmt&quot;
+    ​      &quot;sync&quot;
+    )
+
+    // 1. LeetCode 1114: Print in Order via closed-channel signaling
+    type Foo struct {
+    ​      step1Done chan struct{}
+    ​      step2Done chan struct{}
+    }
+
+    func NewFoo() *Foo {
+    ​      return &amp;Foo{
+    ​      ​      step1Done: make(chan struct{}),
+    ​      ​      step2Done: make(chan struct{}),
+    ​      }
+    }
+
+    func (f *Foo) First() {
+    ​      fmt.Print(&quot;first&quot;)
+    ​      close(f.step1Done)
+}
+
+func (f *Foo) Second() {
+​      &lt;-f.step1Done
+​      fmt.Print(&quot;second&quot;)
+​      close(f.step2Done)
+}
+
+func (f *Foo) Third() {
+​      &lt;-f.step2Done
+​      fmt.Print(&quot;third\n&quot;)
+}
+
+// 2. LeetCode 1117: Building H2O via buffered semaphore permits
+type H2O struct {
+​      hSem chan struct{}
+​      oSem chan struct{}
+​      group chan struct{}
+}
+
+func NewH2O() *H2O {
+​      h := &amp;H2O{
+​      ​      hSem: make(chan struct{}, 2),
+​      ​      oSem: make(chan struct{}, 1),
+​      ​      group: make(chan struct{}, 3),
+​      }
+​      h.hSem &lt;- struct{}{}
+​      h.hSem &lt;- struct{}{}
+​      h.oSem &lt;- struct{}{}
+​      return h
+}
+
+func (h *H2O) releaseCheck() {
+​      if len(h.group) == 3 {
+​      ​      for i := 0; i &lt; 3; i++ {
+​      ​      ​      &lt;-h.group
+​      ​      }
+​      ​      h.hSem &lt;- struct{}{}
+​      ​      h.hSem &lt;- struct{}{}
+​      ​      h.oSem &lt;- struct{}{}
+​      }
+}
+
+func (h *H2O) Hydrogen(mu *sync.Mutex) {
+​      &lt;-h.hSem
+​      mu.Lock()
+​      fmt.Print(&quot;H&quot;)
+​      h.group &lt;- struct{}{}
+ ​     h.releaseCheck()
+ ​     mu.Unlock()
+ }
+
+ func (h *H2O) Oxygen(mu *sync.Mutex) {
+ ​      &lt;-h.oSem
+ ​      mu.Lock()
+ ​      fmt.Print(&quot;O&quot;)
+ ​      h.group &lt;- struct{}{}
+ ​      h.releaseCheck()
+ ​      mu.Unlock()
+ }
+
+ func main() {
+ ​      foo := NewFoo()
+ ​      var wg sync.WaitGroup
+ ​      wg.Add(3)
+ ​      go func() { defer wg.Done(); foo.Third() }()
+ ​      go func() { defer wg.Done(); foo.Second() }()
+ ​      go func() { defer wg.Done(); foo.First() }()
+ ​      wg.Wait()
+
+ ​     h2o := NewH2O()
+ ​     var mu sync.Mutex
+ ​     molecule := &quot;OOHHHH&quot;
+ ​     for _, ch := range molecule {
+ ​     ​      wg.Add(1)
+ ​     ​      if ch == 'H' {
+ ​     ​      ​      go func() { defer wg.Done(); h2o.Hydrogen(&amp;mu) }()
+ ​     ​      } else {
+ ​     ​      ​      go func() { defer wg.Done(); h2o.Oxygen(&amp;mu) }()
+ ​     ​      }
+ ​     }
+ ​     wg.Wait()
+ ​     fmt.Println()
+ }</pre></section><section class="plan-section"><h3>Practice and Reference Links</h3><pre class="plan-text">Resource Type               Topic / Problem              Verified Link
+
+
+
+                                                          https://leetcode.com/proble
+ LeetCode                    1114. Print in Order
+                                                          ms/print-in-order/
+                                              42
+
+
+
+
+                                              https://leetcode.com/proble
+                                              ms/building-h2o/
+LeetCode           1117. Building H2O
+                                              15
+
+
+
+
+                                              https://leetcode.com/proble
+                                              m-list/concurrency/
+                   Full Concurrency Problem
+LeetCode List
+                   List
+                                              43
+
+
+
+
+                                              https://go.dev/blog/pipelines
+                   Go Concurrency Patterns:
+Official Go Blog
+                   Pipelines &amp; Cancellation
+                                              14
+
+
+
+
+                                              https://go.dev/blog/context
+
+
+                                              17
+
+
+Official Go Blog   Context &amp; Structs          and
+                                              https://go.dev/blog/context-
+                                              and-structs
+
+
+                                              40
+                                                                     https://go.dev/ref/mem
+                                   Happens-Before
+    Go Memory Model
+                                   Concurrency Rules
+                                                                     41
+
+
+
+
+                                                                     https://blog.golang.org/ism
+                                                                     mkeynote
+                                   Getting to Go: Journey of
+    GC Deep Dive
+                                   Go's Garbage Collector
+                                                                     2</pre></section><p><a href="/topics/data-races-and-go-s-memory-model/">Read the related GoPathshala lesson</a> · <a href="https://go.dev/play/">Open Go Playground</a> · <a href="/go-study-plan/references/">Study plan references</a></p></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

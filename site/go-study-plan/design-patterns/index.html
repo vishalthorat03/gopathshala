@@ -1,0 +1,197 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go interfaces, SOLID and design patterns | GoPathshala</title><meta name="description" content="Study-plan module 7 on Go interfaces, SOLID and design patterns, including practical traps, a Go coding challenge and practice references."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/design-patterns/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Go interfaces, SOLID and design patterns</h1><p><a href="/go-study-plan/">All study-plan modules</a></p><h2>Module 7: Clean Go OOP, SOLID Principles, and Design Patterns</h2><section class="plan-section"><h3>Plain-English Mental Model</h3><pre class="plan-text">Go avoids fragile class hierarchies by favoring composition over inheritance and duck typing
+(&quot;if it walks like a duck and quacks like a duck, it is a duck&quot;)
+1
+
+. A struct satisfies an interface implicitly simply by implementing its methods—no implements
+declaration needed
+1
+
+. Internally, every interface value is a two-pointer pair: an iTable pointer describing the concrete
+type and its method table, plus a data pointer to the underlying value
+1
+
+. Applying SOLID—especially Interface Segregation (small, client-specific interfaces) and
+Dependency Inversion (accept interfaces and inject concrete dependencies in main)—keeps
+packages decoupled and easy to mock
+1
+
+.</pre></section><section class="plan-section"><h3>Related Topics and Tricky Traps</h3><pre class="plan-text">Go's interface internals create the notorious typed-nil interface trap: if a function returns a
+typed nil pointer (var p *MyError = nil) as an error interface, the interface holds a non-nil iTable
+paired with a nil data pointer, so err != nil evaluates to true
+1
+
+. Always return an explicit untyped nil on success
+1
+
+. Method sets follow strict pointer rules as well: *T includes methods defined on both T and *T,
+whereas T includes only value-receiver methods—meaning a struct value cannot satisfy an
+interface that requires a pointer-receiver method unless passed as &amp;x
+1
+
+. Similarly, struct embedding promotes methods for convenience without providing subtype
+polymorphism: when an embedded method runs, its receiver remains the inner embedded type
+rather than the outer struct
+1
+
+. Across creational, structural, and behavioral patterns, initialize singletons safely with
+sync.Once (while avoiding global state abuse), wrap cross-cutting metrics/logging with
+Decorator functions, and replace sprawling switch blocks with State objects such as the Hystrix
+circuit breaker
+1
+
+.</pre></section><section class="plan-section"><h3>Unified Coding Challenge: Thread-Safe Circuit Breaker and Timing</h3><pre class="plan-text">Decorator
+Combining the Decorator, State, and Hystrix Circuit Breaker patterns from
+1
+
+, paste into https://go.dev/play/
+4
+
+:
+
+
+    Go‎
+    package main
+
+    import (
+    ​      &quot;errors&quot;
+    ​      &quot;fmt&quot;
+    ​      &quot;sync&quot;
+    ​      &quot;time&quot;
+    )
+
+    type State int
+const (
+​      Closed State = iota
+​      Open
+​      HalfOpen
+)
+
+type CircuitBreaker struct {
+​      mu           sync.Mutex
+​      state        State
+​      failures     int
+​      maxFailures int
+​      resetTimeout time.Duration
+​      lastFailure time.Time
+}
+
+func NewCircuitBreaker(maxFailures int, resetTimeout time.Duration)
+*CircuitBreaker {
+​      return &amp;CircuitBreaker{maxFailures: maxFailures, resetTimeout: resetTimeout,
+state: Closed}
+}
+
+func (cb *CircuitBreaker) Execute(fn func() error) error {
+​      cb.mu.Lock()
+​      if cb.state == Open {
+​      ​      if time.Since(cb.lastFailure) &gt; cb.resetTimeout {
+​      ​      ​      cb.state = HalfOpen
+​      ​      } else {
+​      ​      ​      cb.mu.Unlock()
+​      ​      ​      return errors.New(&quot;circuit open: fail fast&quot;)
+​      ​      }
+​      }
+​      cb.mu.Unlock()
+
+​     err := fn()
+
+​     cb.mu.Lock()
+​     defer cb.mu.Unlock()
+​     if err != nil {
+​     ​      cb.failures++
+​     ​      cb.lastFailure = time.Now()
+​     ​      if cb.failures &gt;= cb.maxFailures || cb.state == HalfOpen {
+​     ​      ​      cb.state = Open
+​     ​      }
+​     ​      return err
+​     }
+​     cb.failures = 0
+​     cb.state = Closed
+ ​      return nil
+ }
+
+ func ProfileDecorator(name string, fn func() error) func() error {
+ ​      return func() error {
+ ​      ​      start := time.Now()
+ ​      ​      err := fn()
+ ​      ​      fmt.Printf(&quot;[%s] took %v (err=%v)\n&quot;, name, time.Since(start), err)
+ ​      ​      return err
+ ​      }
+ }
+
+ func main() {
+ ​      cb := NewCircuitBreaker(2, 60*time.Millisecond)
+ ​      shouldFail := true
+
+ ​      call := ProfileDecorator(&quot;SellerAPI&quot;, func() error {
+ ​      ​      return cb.Execute(func() error {
+ ​      ​      ​      if shouldFail {
+ ​      ​      ​      ​      return errors.New(&quot;downstream 503&quot;)
+ ​      ​      ​      }
+ ​      ​      ​      return nil
+ ​      ​      })
+ ​      })
+
+ ​      _ = call() // failure 1
+ ​      _ = call() // failure 2 -&gt; trips Open
+ ​      _ = call() // fails fast without calling inner function
+
+ ​      time.Sleep(80 * time.Millisecond)
+ ​      shouldFail = false
+ ​      _ = call() // HalfOpen probe succeeds -&gt; Closed
+ }</pre></section><section class="plan-section"><h3>Practice and Reference Links</h3><pre class="plan-text">Resource Type                Topic / Focus                Verified Link
+
+
+
+                                                           https://go.dev/doc/effective_
+                                                           go
+                              Effective Go (Interfaces,
+ Official Go Docs
+                              Naming, Concurrency)
+                                                           39
+                                                      https://go.dev/doc/tutorial/g
+                                                      enerics
+                       Go Tutorial: Getting Started
+Official Go Docs
+                       with Generics
+                                                      45
+
+
+
+
+                                                      https://golang.org/ref/spec#
+                                                      Method_sets
+Go Spec                Method Sets Specification
+                                                      1
+
+
+
+
+                                                      https://go-proverbs.github.io
+                                                      /
+
+
+                                                      1
+                       Go Proverbs &amp; 100 Go
+Go Idioms
+                       Mistakes
+                                                      and https://100go.co
+
+
+                                                      41
+
+
+
+
+                                                      https://github.com/golang/m
+                                                      ock
+
+
+                                                      1
+Mocking &amp; Resilience   GoMock &amp; Hystrix-Go
+
+
+                                                      and
+                                                      https://github.com/afex/hystr
+                                                      ix-go/
+                                                                 1</pre></section><p><a href="/topics/dependency-inversion-in-go/">Read the related GoPathshala lesson</a> · <a href="https://go.dev/play/">Open Go Playground</a> · <a href="/go-study-plan/references/">Study plan references</a></p></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

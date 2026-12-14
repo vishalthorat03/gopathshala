@@ -1,0 +1,20 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How do multiple workers fan in without closing the output too early? | GoPathshala</title><meta name="description" content="Each producer writes to a shared output channel. A separate coordinator waits for all producers and closes it. The caller drains output while producers run, so unbuffered sends can finish."><link rel="canonical" href="https://gopathshala.pages.dev/questions/how-do-multiple-workers-fan-in-without-closing-the-output-too-early/"><meta property="og:title" content="How do multiple workers fan in without closing the output too early?"><link rel="stylesheet" href="/engineering.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"How do multiple workers fan in without closing the output too early?","description":"Each producer writes to a shared output channel. A separate coordinator waits for all producers and closes it. The caller drains output while producers run, so unbuffered sends can finish.","url":"https://gopathshala.pages.dev/questions/how-do-multiple-workers-fan-in-without-closing-the-output-too-early/","inLanguage":"en-IN"}</script><script src="/engineering.js" defer></script><link rel="icon" href="/gopathshala-icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Main navigation"><a href="/">GoPathshala</a><a href="/">Course</a><a href="/questions/">Q&amp;A</a></nav></header><div class="layout"><aside><h2>Topics</h2><ul><li><a href="/questions/#concurrency">Concurrency</a></li><li><a href="/questions/#testing">Testing</a></li><li><a href="/questions/#ci-cd">CI/CD</a></li><li><a href="/questions/#bash">Bash</a></li><li><a href="/questions/#builds-and-backend">Builds and backend</a></li></ul></aside><main id="main"><p><a href="/questions/">Questions</a> / <a href="/questions/#concurrency">Concurrency</a></p><p class="tag">Advanced</p><h1>How do multiple workers fan in without closing the output too early?</h1><article><h2>Answer</h2><p class="lead">Each producer writes to a shared output channel. A separate coordinator waits for all producers and closes it. The caller drains output while producers run, so unbuffered sends can finish.</p><h2>Example</h2><p>Copy to main.go and run go run main.go.</p><div class="code-head"><span>Go</span><button type="button" id="copy">Copy code</button></div><pre tabindex="0"><code id="code">package main
+import (
+ &quot;fmt&quot;
+ &quot;sync&quot;
+)
+func main() {
+ out := make(chan int)
+ var wg sync.WaitGroup
+ for _, n := range []int{2, 3} {
+  wg.Add(1)
+  go func(value int) {
+   defer wg.Done()
+   out &lt;- value * value
+  }(n)
+ }
+ go func() { wg.Wait(); close(out) }()
+ sum := 0
+ for value := range out { sum += value }
+ fmt.Println(sum) // 13; arrival order can vary
+}</code></pre><p id="copy-status" role="status"></p><h2>Try it</h2><p>Add cancellation for a caller who wants only the first result.</p><h2>Reference</h2><p><a href="https://go.dev/blog/pipelines">Read the official documentation</a></p></article><section class="related"><h2>Related questions</h2><ul><li><a href="/questions/does-starting-a-goroutine-guarantee-that-it-finishes/">Does starting a goroutine guarantee that it finishes?</a></li><li><a href="/questions/when-do-buffered-and-unbuffered-channels-block/">When do buffered and unbuffered channels block?</a></li><li><a href="/questions/who-should-close-a-go-channel/">Who should close a Go channel?</a></li></ul></section></main></div><footer><p><a href="/topics/">Deep dives</a> · <a href="/search/">Search</a> · <a href="/shikshak/">Ask GoShikshak</a></p><a href="/">Course</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>

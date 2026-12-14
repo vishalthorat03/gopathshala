@@ -1,0 +1,189 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go graphs, sparse matrices and parallel traversal | GoPathshala</title><meta name="description" content="Study-plan module 4 on Go graphs, sparse matrices and parallel traversal, including practical traps, a Go coding challenge and practice references."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/graphs-and-parallel-bfs/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Go graphs, sparse matrices and parallel traversal</h1><p><a href="/go-study-plan/">All study-plan modules</a></p><h2>Module 4: Graphs, Sparse Matrices, and Parallel Traversals</h2><section class="plan-section"><h3>Plain-English Mental Model</h3><pre class="plan-text">A Graph models connected entities—social circles, city maps, or bill-of-materials knowledge
+catalogs—using vertices (nodes) and edges (links)
+2
+. Sparse graphs are stored efficiently as Adjacency Lists (map[Node]map[Node]struct{} or
+[][]Link) instead of dense V x V matrices that waste O(V^2) space
+2
+
+. Similarly, a Sparse Matrix stores only non-zero (Row, Column, Value) cells in a List of Lists
+(LOL) structure
+2
+
+. When traversing graphs concurrently—as in a multithreaded web crawler—the core design
+challenge is synchronizing the shared visited set, bounding concurrent I/O calls, and detecting
+termination cleanly once all reachable links finish
+11
+
+.</pre></section><section class="plan-section"><h3>Related Topics and Tricky Traps</h3><pre class="plan-text">Parallel graph traversals fail in two subtle ways when bounded resources interact with blocking
+coordination. First, spawning an unbounded goroutine per discovered edge risks memory
+exhaustion on wide graphs, while synchronizing level-by-level BFS waves forces fast workers to
+sit idle waiting for the slowest request
+13
+
+. Second, if bounded worker pools push newly discovered edges back onto a fixed-capacity
+channel while holding a mutex or while all workers are blocked trying to send into a full channel,
+the entire crawler deadlocks. Using a buffered semaphore channel (sem := make(chan struct{},
+maxConcurrency)) acquired solely during the network fetch—and released before launching
+child goroutines—bounds concurrency cleanly with zero send-deadlock risk. In directed
+dependency graphs such as Course Schedule, remember that revisiting a node only indicates a
+cycle if that node is still on the active recursion path (visiting), not merely previously completed
+(visited)
+34
+
+.</pre></section><section class="plan-section"><h3>Unified Coding Challenge: Semaphore-Bounded Concurrent Graph Crawler</h3><pre class="plan-text">(LeetCode 1242 Pattern)
+This Go implementation solves the concurrent host-filtered web crawler problem from
+11
+
+using a sync.Mutex visited set, sync.WaitGroup completion tracking, and a semaphore limiting
+concurrent fetches. Paste into https://go.dev/play/
+4
+
+:
+Go‎
+package main
+
+import (
+​      &quot;fmt&quot;
+​      &quot;strings&quot;
+​      &quot;sync&quot;
+)
+
+type FakeParser struct {
+​      graph map[string][]string
+}
+
+func (p *FakeParser) GetUrls(url string) []string {
+​      return p.graph[url]
+}
+
+func getHost(u string) string {
+​      parts := strings.Split(strings.TrimPrefix(u, &quot;http://&quot;), &quot;/&quot;)
+​      return parts[0]
+}
+
+func crawl(startUrl string, parser *FakeParser) []string {
+​      host := getHost(startUrl)
+​      var mu sync.Mutex
+​      visited := map[string]bool{startUrl: true}
+​      sem := make(chan struct{}, 4) // bound concurrent fetches to 4
+​      var wg sync.WaitGroup
+
+​     var visit func(string)
+​     visit = func(url string) {
+​     ​      defer wg.Done()
+
+​     ​        sem &lt;- struct{}{}
+​     ​        neighbors := parser.GetUrls(url)
+​     ​        &lt;-sem
+
+​     ​        for _, next := range neighbors {
+​     ​        ​      if getHost(next) != host {
+​     ​        ​      ​      continue
+​     ​        ​      }
+​     ​        ​      mu.Lock()
+​     ​        ​      if !visited[next] {
+​     ​        ​      ​      visited[next] = true
+​     ​        ​      ​      wg.Add(1)
+​     ​        ​      ​      go visit(next)
+​     ​        ​      }
+ ​     ​       ​     mu.Unlock()
+ ​     ​       }
+ ​     }
+
+ ​     wg.Add(1)
+ ​     go visit(startUrl)
+ ​     wg.Wait()
+
+ ​     res := make([]string, 0, len(visited))
+ ​     for u := range visited {
+ ​     ​      res = append(res, u)
+ ​     }
+ ​     return res
+ }
+
+ func main() {
+ ​      parser := &amp;FakeParser{graph: map[string][]string{
+ ​      ​      &quot;http://news.yahoo.com&quot;:        {&quot;http://news.yahoo.com/news&quot;,
+ &quot;http://news.google.com&quot;},
+ ​      ​      &quot;http://news.yahoo.com/news&quot;:   {&quot;http://news.yahoo.com/sports&quot;,
+ &quot;http://news.yahoo.com&quot;},
+ ​      ​      &quot;http://news.yahoo.com/sports&quot;: {},
+ ​      }}
+ ​      fmt.Println(&quot;Crawled same-host URLs:&quot;, crawl(&quot;http://news.yahoo.com&quot;,
+ parser))
+ }</pre></section><section class="plan-section"><h3>Practice and Reference Links</h3><pre class="plan-text">Resource Type               Topic / Problem              Verified Link
+
+
+
+                                                          https://leetcode.com/proble
+                                                          ms/web-crawler-multithread
+                             1242. Web Crawler            ed/
+ LeetCode
+                             Multithreaded
+                                                          12
+
+
+
+
+                             LeetCode 1242 Visual &amp;       https://algo.monster/liteprob
+ Walkthrough
+                             Concurrency Analysis         lems/1242
+                                        11
+
+
+
+                                        and
+                                        https://medium.com/deluxify
+                                        /leetcode-1242-web-crawler
+                                        -multithreaded-b163240800
+                                        51
+
+
+                                        13
+
+
+
+
+                                        https://leetcode.com/proble
+                                        ms/course-schedule/
+
+
+                                        34
+
+              207. Course Schedule &amp;
+LeetCode
+              743. Network Delay Time   and
+                                        https://leetcode.com/proble
+                                        ms/network-delay-time/
+
+
+                                        34
+
+
+
+
+                                        https://www.hackerearth.co
+                                        m/practice/algorithms/graph
+                                        s/graph-representation/prac
+              Graph Representation      tice-problems/
+HackerEarth
+              Practice Problems
+
+                                        36
+                                                                     https://www.hackerearth.co
+                                                                     m/practice/algorithms/graph
+                                                                     s/breadth-first-search/practi
+                                   Breadth First Search (Great       ce-problems/algorithm/great
+    HackerEarth                                                      -graphs-afc1a343/
+                                   Graphs)
+
+
+                                                                     37
+
+
+
+
+                                                                     https://flaviocopes.com/gola
+                                                                     ng-data-structure-graph/
+    Go Guide                       Go Data Structures: Graph
+                                                                     2</pre></section><p><a href="/topics/sparse-matrices-in-go/">Read the related GoPathshala lesson</a> · <a href="https://go.dev/play/">Open Go Playground</a> · <a href="/go-study-plan/references/">Study plan references</a></p></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

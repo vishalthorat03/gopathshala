@@ -1,0 +1,45 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exit a channel forwarder after the consumer leaves | GoPathshala</title><meta name="description" content="Implement a forwarding goroutine. It should exit and close its output when its input closes or its context is cancelled, even if the caller stops reading."><link rel="canonical" href="https://gopathshala.pages.dev/practice/exit-a-channel-forwarder-after-the-consumer-leaves/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><script src="/shikshak-client.js" defer></script></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/search/">Search</a><a href="/shikshak/">GoShikshak</a></nav></header><main id="main"><p><a href="/practice/">All practice problems</a> · <a href="/topics/cancellation-safe-channel-fan-in/">Read the topic guide</a></p><h1>Exit a channel forwarder after the consumer leaves</h1><p class="result-kind">Advanced</p><section class="study-card"><h2>Problem</h2><p>Implement a forwarding goroutine. It should exit and close its output when its input closes or its context is cancelled, even if the caller stops reading.</p><h2>Common trap</h2><p>Receiving a value successfully does not guarantee that sending it downstream will finish. Both operations need a cancellation branch. The forwarder owns its output and never closes its input.</p><details><summary>Show a hint</summary><p>Use two select statements and an output closed by defer. The test uses an unbuffered input to confirm the forwarder consumed the item before cancellation.</p></details><h2>Complexity</h2><p>O(1) memory per forwarder. Time is proportional to the number of values forwarded.</p><details><summary>Reveal Go solution and tests</summary><p>Save as example_test.go and run <code>go test example_test.go</code>.</p><pre><code id="study-code">package main
+import (
+ &quot;context&quot;
+ &quot;testing&quot;
+ &quot;time&quot;
+)
+
+func forward(ctx context.Context, in &lt;-chan int) &lt;-chan int {
+ out := make(chan int)
+ go func() {
+  defer close(out)
+  for {
+   select {
+   case &lt;-ctx.Done(): return
+   case n, ok := &lt;-in:
+    if !ok { return }
+    select {
+    case &lt;-ctx.Done(): return
+    case out &lt;- n:
+    }
+   }
+  }
+ }()
+ return out
+}
+
+func TestForwardExits(t *testing.T) {
+ ctx, cancel := context.WithCancel(context.Background())
+ defer cancel()
+ in := make(chan int)
+ out := forward(ctx, in)
+ select {
+ case in &lt;- 42:
+ case &lt;-time.After(time.Second): t.Fatal(&quot;input not consumed&quot;)
+ }
+ cancel()
+ deadline := time.After(time.Second)
+ for {
+  select {
+  case _, ok := &lt;-out:
+   if !ok { return }
+  case &lt;-deadline: t.Fatal(&quot;output did not close&quot;)
+  }
+ }
+}</code></pre><button type="button" data-copy>Copy example</button><p id="copy-feedback" role="status"></p></details></section><section class="study-card"><h2>References</h2><p>Hands-On Software Architecture with Golang, chapter 6 · PDF pp. 234–235, fan-in</p><ul><li><a href="https://go.dev/blog/pipelines">Official technical reference</a></li><li><a href="/topics/cancellation-safe-channel-fan-in/">GoPathshala worked lesson</a></li></ul></section></main><footer><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>

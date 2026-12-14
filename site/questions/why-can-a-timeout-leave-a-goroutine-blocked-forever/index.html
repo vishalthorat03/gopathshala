@@ -1,0 +1,20 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Why can a timeout leave a goroutine blocked forever? | GoPathshala</title><meta name="description" content="A timeout lets the caller stop waiting. A worker that then sends on an unbuffered channel can remain blocked. Make the send cancellable and wait for the worker to exit when ownership requires it."><link rel="canonical" href="https://gopathshala.pages.dev/questions/why-can-a-timeout-leave-a-goroutine-blocked-forever/"><meta property="og:title" content="Why can a timeout leave a goroutine blocked forever?"><link rel="stylesheet" href="/engineering.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Why can a timeout leave a goroutine blocked forever?","description":"A timeout lets the caller stop waiting. A worker that then sends on an unbuffered channel can remain blocked. Make the send cancellable and wait for the worker to exit when ownership requires it.","url":"https://gopathshala.pages.dev/questions/why-can-a-timeout-leave-a-goroutine-blocked-forever/","inLanguage":"en-IN"}</script><script src="/engineering.js" defer></script><link rel="icon" href="/gopathshala-icon.png"></head><body><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Main navigation"><a href="/">GoPathshala</a><a href="/">Course</a><a href="/questions/">Q&amp;A</a></nav></header><div class="layout"><aside><h2>Topics</h2><ul><li><a href="/questions/#concurrency">Concurrency</a></li><li><a href="/questions/#testing">Testing</a></li><li><a href="/questions/#ci-cd">CI/CD</a></li><li><a href="/questions/#bash">Bash</a></li><li><a href="/questions/#builds-and-backend">Builds and backend</a></li></ul></aside><main id="main"><p><a href="/questions/">Questions</a> / <a href="/questions/#concurrency">Concurrency</a></p><p class="tag">Intermediate</p><h1>Why can a timeout leave a goroutine blocked forever?</h1><article><h2>Answer</h2><p class="lead">A timeout lets the caller stop waiting. A worker that then sends on an unbuffered channel can remain blocked. Make the send cancellable and wait for the worker to exit when ownership requires it.</p><h2>Example</h2><p>Copy to main.go and run go run main.go.</p><div class="code-head"><span>Go</span><button type="button" id="copy">Copy code</button></div><pre tabindex="0"><code id="code">package main
+import (
+ &quot;context&quot;
+ &quot;fmt&quot;
+)
+func main() {
+ ctx, cancel := context.WithCancel(context.Background())
+ result := make(chan int)
+ done := make(chan struct{})
+ go func() {
+  defer close(done)
+  select {
+  case result &lt;- 42:
+  case &lt;-ctx.Done():
+  }
+ }()
+ cancel()
+ &lt;-done
+ fmt.Println(&quot;worker exited&quot;)
+}</code></pre><p id="copy-status" role="status"></p><h2>Try it</h2><p>Add a receiver path and make both success and cancellation return.</p><h2>Reference</h2><p><a href="https://pkg.go.dev/context">Read the official documentation</a></p></article><section class="related"><h2>Related questions</h2><ul><li><a href="/questions/does-starting-a-goroutine-guarantee-that-it-finishes/">Does starting a goroutine guarantee that it finishes?</a></li><li><a href="/questions/when-do-buffered-and-unbuffered-channels-block/">When do buffered and unbuffered channels block?</a></li><li><a href="/questions/who-should-close-a-go-channel/">Who should close a Go channel?</a></li></ul></section></main></div><footer><p><a href="/topics/">Deep dives</a> · <a href="/search/">Search</a> · <a href="/shikshak/">Ask GoShikshak</a></p><a href="/">Course</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>

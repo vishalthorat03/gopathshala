@@ -1,0 +1,20 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copy a slice without sharing its backing array | GoPathshala</title><meta name="description" content="A batch processor stores the first n bytes from a scratch buffer. Implement snapshot so later writes to the scratch buffer cannot change the saved prefix. Reject n outside the input bounds."><link rel="canonical" href="https://gopathshala.pages.dev/practice/copy-a-slice-without-sharing-its-backing-array/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><script src="/shikshak-client.js" defer></script></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/search/">Search</a><a href="/shikshak/">GoShikshak</a></nav></header><main id="main"><p><a href="/practice/">All practice problems</a> · <a href="/topics/go-memory-management/">Read the topic guide</a></p><h1>Copy a slice without sharing its backing array</h1><p class="result-kind">Intermediate</p><section class="study-card"><h2>Problem</h2><p>A batch processor stores the first n bytes from a scratch buffer. Implement snapshot so later writes to the scratch buffer cannot change the saved prefix. Reject n outside the input bounds.</p><h2>Common trap</h2><p>A slice value copies its header. It can still refer to the same backing array. Limiting capacity can force a future append to allocate, but it does not protect existing elements from changes.</p><details><summary>Show a hint</summary><p>Use make and copy for the selected range. Mutate the original after taking the snapshot to test independence.</p></details><h2>Complexity</h2><p>O(n) time and O(n) extra space.</p><details><summary>Reveal Go solution and tests</summary><p>Save as example_test.go and run <code>go test example_test.go</code>.</p><pre><code id="study-code">package main
+import &quot;testing&quot;
+
+func snapshot(src []byte, n int) ([]byte, bool) {
+ if n &lt; 0 || n &gt; len(src) { return nil, false }
+ dst := make([]byte, n)
+ copy(dst, src[:n])
+ return dst, true
+}
+
+func TestSnapshot(t *testing.T) {
+ src := []byte{7, 9}
+ got, ok := snapshot(src, 1)
+ if !ok || len(got) != 1 { t.Fatalf(&quot;snapshot: %v, %v&quot;, got, ok) }
+ src[0] = 0
+ if got[0] != 7 { t.Fatalf(&quot;aliased result: %v&quot;, got) }
+ if _, ok := snapshot(src, 3); ok { t.Fatal(&quot;accepted oversized prefix&quot;) }
+ if _, ok := snapshot(src, -1); ok { t.Fatal(&quot;accepted negative prefix&quot;) }
+ if got, ok := snapshot(nil, 0); !ok || len(got) != 0 { t.Fatal(&quot;rejected empty prefix&quot;) }
+}</code></pre><button type="button" data-copy>Copy example</button><p id="copy-feedback" role="status"></p></details></section><section class="study-card"><h2>References</h2><p>Learn Data Structures and Algorithms with Golang, chapter 10 · PDF pp. 280–281</p><ul><li><a href="https://go.dev/blog/slices-intro">Official technical reference</a></li><li><a href="/topics/go-memory-management/">GoPathshala worked lesson</a></li></ul></section></main><footer><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>

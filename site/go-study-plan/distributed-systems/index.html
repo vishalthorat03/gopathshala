@@ -1,0 +1,426 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Distributed systems, APIs and production architecture in Go | GoPathshala</title><meta name="description" content="Study-plan module 8 on Distributed systems, APIs and production architecture in Go, including practical traps, a Go coding challenge and practice references."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/distributed-systems/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Distributed systems, APIs and production architecture in Go</h1><p><a href="/go-study-plan/">All study-plan modules</a></p><h2>Module 8: Distributed Systems, APIs, Persistence, and Anti-Fragile Production Architecture</h2><section class="plan-section"><h3>Plain-English Mental Model</h3><pre class="plan-text">Scaling beyond one machine forces you to confront the Eight Fallacies of Distributed
+Computing—networks fail, latency matters, and topologies shift continuously
+1
+
+. Using the Scale Cube, you clone stateless instances behind a load balancer (X-axis), split
+features into independent microservices fronted by an API Gateway or Backend-for-Frontend
+(Y-axis), and shard data across partitions (Z-axis) via Consistent Hashing with virtual nodes
+so adding a node moves only adjacent keys
+1
+
+. Persistence matches workload semantics: MySQL/InnoDB provides ACID transactions and
+MVCC; Redis uses single-threaded epoll I/O (reaching ~90,000 QPS at 26,000 concurrent
+requests in user-reported benchmarks) for caches and sorted leaderboards; Elasticsearch
+powers inverted-index text search; and Cassandra combines an append-only commit log,
+in-memory memtable, SSTables, and bloom filters for write-heavy wide-column storage
+1
+
+. Across multi-step business flows like a travel booking, Event-Driven Architecture (Kafka or
+brokerless NSQ) paired with an atomic Outbox table and Compensating Transactions (Sagas)
+prevents dual-write inconsistency
+1
+
+.</pre></section><section class="plan-section"><h3>Related Topics and Tricky Traps</h3><pre class="plan-text">Distributed reliability erodes rapidly through failure multiplication: if a service and 5
+downstream dependencies are each built to 99.99% availability (~52 min 35.7 sec annual
+downtime individually), their combined availability drops to roughly 99.94%, expanding
+downtime to ~5 hr 15 min 34.2 sec per year
+1
+
+. Under network partitions (P), the CAP theorem forces a trade-off between strict Consistency
+(CP) and Availability (AP), while storage quorums enforce strong consistency whenever W + R
+&gt;N
+1
+
+. Cache layers suffer the Thundering Herd stampede if identical TTLs expire simultaneously
+across servers—easily avoided by adding random TTL jitter (such as 4.8–5.2s instead of a flat
+5s)
+1
+
+.
+At the database and API layer, never perform a database write followed by an uncoupled Kafka
+publish, because a crash between them corrupts downstream state; instead, persist an Event
+record inside the same local ACID transaction and relay it asynchronously
+1
+
+. On relational queries, inspect missing indices with EXPLAIN—an unindexed three-table join in
+the reference example scanned 70 * 210 * 3,000 = 44,100,000 rows via type: ALL before
+primary/foreign keys were added
+1
+
+. When using GORM, remember that Delete() performs a soft delete whenever deleted_at is
+present (requiring Unscoped().Delete(...) for hard deletion) and parseTime=True is required in
+the DSN to scan MySQL timestamps into time.Time
+1
+
+.</pre></section><section class="plan-section"><h3>Unified Coding Challenge: Thread-Safe Consistent Hashing Ring (Shard</h3><pre class="plan-text">Router)
+Consistent hashing distributes cache and database shards evenly using virtual nodes (vnodes)
+and O(log V) binary search (sort.Search), protected by sync.RWMutex
+1
+
+. Paste into https://go.dev/play/
+4
+
+:
+
+
+    Go‎
+    package main
+
+    import (
+    ​      &quot;fmt&quot;
+    ​      &quot;hash/fnv&quot;
+    ​      &quot;sort&quot;
+    ​      &quot;sync&quot;
+)
+
+type HashRing struct {
+​      mu      sync.RWMutex
+​      vnodes int
+​      ring    []uint32
+​      nodeMap map[uint32]string
+}
+
+func NewHashRing(vnodes int) *HashRing {
+​      return &amp;HashRing{vnodes: vnodes, nodeMap: make(map[uint32]string)}
+}
+
+func hashKey(s string) uint32 {
+​      h := fnv.New32a()
+​      _, _ = h.Write([]byte(s))
+​      return h.Sum32()
+}
+
+func (hr *HashRing) AddNode(node string) {
+​      hr.mu.Lock()
+​      defer hr.mu.Unlock()
+​      for i := 0; i &lt; hr.vnodes; i++ {
+​      ​      h := hashKey(fmt.Sprintf(&quot;%s#%d&quot;, node, i))
+​      ​      hr.ring = append(hr.ring, h)
+​      ​      hr.nodeMap[h] = node
+​      }
+​      sort.Slice(hr.ring, func(i, j int) bool { return hr.ring[i] &lt; hr.ring[j] })
+}
+
+func (hr *HashRing) GetNode(key string) string {
+​      hr.mu.RLock()
+​      defer hr.mu.RUnlock()
+​      if len(hr.ring) == 0 {
+​      ​      return &quot;&quot;
+​      }
+​      h := hashKey(key)
+​      idx := sort.Search(len(hr.ring), func(i int) bool { return hr.ring[i] &gt;= h
+})
+​      if idx == len(hr.ring) {
+​      ​      idx = 0
+​      }
+​      return hr.nodeMap[hr.ring[idx]]
+}
+
+func main() {
+​      ring := NewHashRing(50)
+​      ring.AddNode(&quot;shard-A&quot;)
+ ​      ring.AddNode(&quot;shard-B&quot;)
+ ​      ring.AddNode(&quot;shard-C&quot;)
+
+ ​      var wg sync.WaitGroup
+ ​      keys := []string{&quot;hotel:NY:2026-12-20&quot;, &quot;user:42&quot;, &quot;flight:SFO-LAX&quot;,
+ &quot;booking:991&quot;}
+ ​      for _, k := range keys {
+ ​      ​      wg.Add(1)
+ ​      ​      go func(key string) {
+ ​      ​      ​      defer wg.Done()
+ ​      ​      ​      fmt.Printf(&quot;%-24s -&gt; %s\n&quot;, key, ring.GetNode(key))
+ ​      ​      }(k)
+ ​      }
+ ​      wg.Wait()
+ }</pre></section><section class="plan-section"><h3>Practice and Reference Links</h3><pre class="plan-text">Resource Type               Library / Topic              Verified Link
+
+
+
+                                                          https://github.com/lafikl/con
+                                                          sistent
+                             Consistent Hashing with
+ Consistent Hashing
+                             Bounded Loads (Go)
+                                                          1
+
+
+
+
+                                                          https://github.com/hashicorp
+                                                          /raft
+
+
+                                                          1
+                             HashiCorp Raft &amp; Vector
+ Consensus
+                             Clocks in Go
+                                                          and https://labix.org/vclock
+
+
+                                                          1
+                                             https://github.com/Shopify/s
+                                             arama
+
+
+                                             1
+
+
+
+                                             ,
+                                             https://github.com/lovoo/gok
+                                             a
+                 Apache Kafka (sarama),
+Messaging
+                 goka, &amp; NSQ (go-nsq)
+                                             1
+
+
+
+                                             ,
+                                             https://github.com/nsqio/go-
+                                             nsq
+
+
+                                             1
+
+
+
+
+                                             https://github.com/gin-gonic/
+                                             gin
+
+
+                                             1
+
+
+
+                                             ,
+API Frameworks   Gin, GraphQL-Go, &amp; Go kit
+                                             https://github.com/graphql-g
+                                             o/graphql
+
+
+                                             1
+
+
+
+                                             , https://gokit.io/
+                                                            1
+
+
+
+
+                                                            https://github.com/jinzhu/gor
+                                                            m
+
+
+                                                            1
+
+
+
+                                                            ,
+                                                            https://github.com/garyburd/
+                                                            redigo
+                               GORM, Redis (redigo), &amp;
+ Storage Clients
+                               Cassandra (gocql)
+                                                            1
+
+
+
+                                                            ,
+                                                            https://github.com/gocql/goc
+                                                            ql
+
+
+                                                            1
+
+
+
+
+                                                            https://github.com/PacktPub
+                                                            lishing/Hands-On-Software-
+                               Hands-On Software            Architecture-with-Golang
+ Book Source                   Architecture with Golang
+                               Repo
+                                                            1
+
+
+
+
+Tricky Questions and Output-Prediction Vault (AMCAT,
+Automata, and Go Runtime)
+Technical assessments such as AMCAT Automata and backend Go interviews heavily test
+recursive call stacks, defer evaluation timing, and slice backing-array aliasing
+1
+
+. Trace each snippet manually before verifying it in https://go.dev/play/
+4
+
+.
+Trace 1: AMCAT Recursive Stack Trace (mystery(5))
+Adapted to Go from the output-prediction exercise in
+46
+
+:
+
+
+    Go‎
+    package main
+
+    import &quot;fmt&quot;
+
+    func mystery(n int) {
+    ​      if n == 0 {
+    ​      ​      return
+    ​      }
+    ​      fmt.Printf(&quot;%d &quot;, n)
+    ​      mystery(n / 2)
+    ​      fmt.Printf(&quot;%d &quot;, n)
+    }
+
+    func main() {
+    ​      mystery(5)
+    }
+
+
+
+Integer division traces 5 -&gt; 2 -&gt; 1 -&gt; 0: each active frame prints n on entry (pre-order) and
+prints n again upon return (post-order), while n == 0 exits immediately, producing the exact
+output 5 2 1 1 2 5
+46
+
+.
+Trace 2: defer Argument Evaluation vs LIFO Execution
+    Go‎
+    package main
+
+    import &quot;fmt&quot;
+
+    func main() {
+    ​     x := 10
+    ​     defer fmt.Println(&quot;first:&quot;, x)
+    ​     x = 20
+    ​     defer func() { fmt.Println(&quot;second:&quot;, x) }()
+    ​     x = 30
+    }
+
+
+
+Deferred calls run in Last-In, First-Out (LIFO) order when main returns, yet function arguments
+to a defer call evaluate immediately at registration time
+1
+
+. Consequently, the first defer captures 10 by value, whereas the closure reads the final 30 by
+reference when executed, printing second: 30 followed by first: 10.
+Trace 3: Sub-Slicing and append Mutation Trap
+    Go‎
+    package main
+
+    import &quot;fmt&quot;
+
+    func main() {
+    ​      base := []int{1, 2, 3, 4}
+    ​      sub := base[:2]
+    ​      sub = append(sub, 99)
+    ​      fmt.Println(base, sub)
+    }
+
+
+
+Because sub has len == 2 and cap == 4, append reuses the spare capacity of base's backing
+array and overwrites base[2] with 99, printing [1 2 99 4] [1 2 99]
+5
+
+. Using a full-slice expression base[:2:2] caps sub at length 2 and forces append to allocate a
+separate array.
+Quick-Reference Tricky Interview Traps
+    Tricky Question               Root Cause                      Fix / Production Rule
+                                An interface stores (iTable,
+                                                                Return untyped nil directly
+                                data); iTable is non-nil even
+                                                                for zero-error paths
+                                when data is nil
+Why does var p *MyType =
+nil; var i MyInterface = p; i                                   1
+!= nil evaluate to true?        1
+
+
+                                                                .
+                                .
+
+
+
+                                Value-receiver methods          Use a pointer receiver (p
+                                operate on a copy of the        *Person) whenever
+Why does                        struct                          mutating state
+p.DoesNotGrow() leave
+p.Age unchanged even
+                                1                               1
+when called via
+(&amp;p).DoesNotGrow()?
+
+                                .                               .
+
+
+
+                                Unprotected concurrent
+                                                                Run go test -race ./... in CI
+                                map reads/writes or
+                                                                and propagate
+                                goroutine leaks on unclosed
+                                                                context.Context
+                                channels
+Why does go test pass
+locally but fail randomly in
+production?                                                     2
+                                1
+
+
+                                                                .
+                                .
+
+
+
+                                Storing only keys inside
+Why did a B+ Tree                                               Add composite indices on
+                                high-fan-out nodes packs
+outperform a Binary Tree in                                     WHERE/JOIN columns and
+                                more search entries per
+a MySQL database index?                                         verify with EXPLAIN
+                                disk block, slashing disk I/O
+                                  1                               1
+
+
+
+                                  .                               .
+
+
+
+Website Publishing and Topic-Wise PDF Export Blueprint
+To publish this study plan as an interactive website with downloadable topic-wise PDFs, split
+each module into its own Markdown page inside a static documentation generator (such as
+MkDocs Material or Docusaurus) that supports Mermaid rendering:
+    1.​ Create a /docs directory containing roadmap.md, module-01.md through
+        module-08.md, and tricky-vault.md, alongside an /examples directory holding each
+        unified Go program so every code block stays tested via go test -race ./...
+         2
+   2.​
+   3.​ .
+   4.​ Enable the Mermaid plugin in your site configuration so every mermaid block renders
+       automatically into crisp SVG diagrams, and attach a &quot;Run in Go Playground&quot; link
+       (https://go.dev/play/) beneath each code block
+         4
+   5.​
+   6.​ .
+   7.​ Generate topic-wise PDFs by scripting headless Chromium (via Playwright or
+       Puppeteer) to visit each rendered module URL (.../module-01/ through .../module-08/)
+       and export A4 PDFs with backgrounds enabled (printBackground: true), ensuring
+       Mermaid vector diagrams and syntax highlighting match the website identically.
+   8.​ Wire a CI/CD pipeline (such as Jenkins or GitHub Actions) that executes go fmt, golint
+       -set_exit_status, and go test -race before rebuilding the site and publishing updated
+       per-topic PDF artifacts
+         1
+   9.​
+   10.​.</pre></section><p><a href="/topics/distributed-systems-and-retries/">Read the related GoPathshala lesson</a> · <a href="https://go.dev/play/">Open Go Playground</a> · <a href="/go-study-plan/references/">Study plan references</a></p></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

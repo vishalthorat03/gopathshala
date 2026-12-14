@@ -1,0 +1,189 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go search trees, read-write locks and TTL caches | GoPathshala</title><meta name="description" content="Study-plan module 3 on Go search trees, read-write locks and TTL caches, including practical traps, a Go coding challenge and practice references."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/trees-and-caches/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Go search trees, read-write locks and TTL caches</h1><p><a href="/go-study-plan/">All study-plan modules</a></p><h2>Module 3: Non-Linear Trees, Dynamic Structures, and Read-Write Locks</h2><section class="plan-section"><h3>Plain-English Mental Model</h3><pre class="plan-text">Trees organize values hierarchically so searches discard half the remaining candidates per
+step—like guessing a hidden number by repeatedly asking &quot;higher or lower?&quot;
+2
+
+. A Binary Search Tree (BST) averages O(log n) lookup, insertion, and deletion, yet inserting
+sorted keys (3, 4, 5, 6, 7, 8, 9) collapses an unbalanced BST into a linear O(n) linked list
+1
+
+. Self-balancing variants—AVL Trees (strict height balancing via single and double rotations)
+and Red-Black Trees (color invariants maintaining balanced black depth)—preserve O(log n)
+worst-case bounds
+1
+
+. B+ Trees store only keys in high-fan-out internal nodes with linked leaf blocks, slashing disk
+I/O in database indices
+1
+
+. Sharing trees or dynamic dictionaries across goroutines pairs naturally with sync.RWMutex,
+which allows unlimited concurrent readers (RLock) while serializing exclusive writers (Lock)
+1
+
+.</pre></section><section class="plan-section"><h3>Related Topics and Tricky Traps</h3><pre class="plan-text">Deleting a node with two children in a BST is a classic structural trap: you must locate its
+in-order successor (the leftmost node in its right subtree), copy that successor's key and value
+upward, and recursively delete the successor
+2
+
+. On the concurrency side, Go's sync.RWMutex is strictly non-reentrant—if a goroutine holding
+RLock() calls another method that acquires Lock() (or re-acquires RLock() while a writer is
+queued), it deadlocks permanently
+1
+
+. Holding any lock across slow I/O also creates a scalability bottleneck; keeping critical sections
+narrow—or building an updated copy outside the lock and swapping pointers
+atomically—preserves parallelism
+1
+
+. Finally, checking Time-To-Live (TTL) expiration only during Get operations leaves unrequested
+stale entries stranded in memory forever, so production caches combine lazy read checks with
+background cleanup or Least-Recently-Used (LRU) eviction
+1
+
+.</pre></section><section class="plan-section"><h3>Unified Coding Challenge: Thread-Safe BST with Concurrent RWMutex and</h3><pre class="plan-text">TTL Eviction
+Combining synchronized BST locking and TTL cache expiration from
+2
+
+, paste this program into https://go.dev/play/
+4
+
+:
+
+
+    Go‎
+    package main
+
+    import (
+    ​      &quot;fmt&quot;
+    ​      &quot;sync&quot;
+    ​      &quot;time&quot;
+    )
+
+    type TreeNode struct {
+    ​      Key   int
+​     Value string
+​     Exp   time.Time
+​     Left *TreeNode
+​     Right *TreeNode
+}
+
+type ConcurrentTTLBST struct {
+​      mu   sync.RWMutex
+​      root *TreeNode
+}
+
+func (t *ConcurrentTTLBST) Put(key int, val string, ttl time.Duration) {
+​      t.mu.Lock()
+​      defer t.mu.Unlock()
+​      exp := time.Now().Add(ttl)
+​      t.root = insertNode(t.root, key, val, exp)
+}
+
+func insertNode(n *TreeNode, key int, val string, exp time.Time) *TreeNode {
+​      if n == nil {
+​      ​      return &amp;TreeNode{Key: key, Value: val, Exp: exp}
+​      }
+​      if key &lt; n.Key {
+​      ​      n.Left = insertNode(n.Left, key, val, exp)
+​      } else if key &gt; n.Key {
+​      ​      n.Right = insertNode(n.Right, key, val, exp)
+​      } else {
+​      ​      n.Value, n.Exp = val, exp
+​      }
+​      return n
+}
+
+func (t *ConcurrentTTLBST) Get(key int) (string, bool) {
+​      t.mu.RLock()
+​      defer t.mu.RUnlock()
+​      curr := t.root
+​      for curr != nil {
+​      ​      if key &lt; curr.Key {
+​      ​      ​      curr = curr.Left
+​      ​      } else if key &gt; curr.Key {
+​      ​      ​      curr = curr.Right
+​      ​      } else {
+​      ​      ​      if time.Now().After(curr.Exp) {
+​      ​      ​      ​      return &quot;&quot;, false
+​      ​      ​      }
+​      ​      ​      return curr.Value, true
+​      ​      }
+​      }
+ ​     return &quot;&quot;, false
+ }
+
+ func main() {
+ ​      bst := &amp;ConcurrentTTLBST{}
+ ​      bst.Put(10, &quot;Hotel-Alpha&quot;, 80*time.Millisecond)
+ ​      bst.Put(5, &quot;Flight-101&quot;, 500*time.Millisecond)
+
+ ​     var wg sync.WaitGroup
+ ​     for i := 0; i &lt; 4; i++ {
+ ​     ​      wg.Add(1)
+ ​     ​      go func(id int) {
+ ​     ​      ​      defer wg.Done()
+ ​     ​      ​      if v, ok := bst.Get(10); ok {
+ ​     ​      ​      ​      fmt.Printf(&quot;Reader %d hit: %s\n&quot;, id, v)
+ ​     ​      ​      }
+ ​     ​      }(i)
+ ​     }
+ ​     wg.Wait()
+
+ ​     time.Sleep(100 * time.Millisecond)
+ ​     _, ok := bst.Get(10)
+ ​     fmt.Println(&quot;Key 10 after TTL expiry:&quot;, ok)
+ }</pre></section><section class="plan-section"><h3>Practice and Reference Links</h3><pre class="plan-text">Resource Type               Topic / Problem               Verified Link
+
+
+
+                                                           https://www.hackerrank.com
+                                                           /challenges/tree-level-order-
+                                                           traversal/problem
+ HackerRank                  Tree: Level Order Traversal
+
+                                                           31
+
+
+
+
+                                                           https://www.hackerearth.co
+                             Binary / N-ary Trees          m/practice/data-structures/tr
+ HackerEarth
+                             Practice Problems             ees/binary-and-nary-trees/p
+                                                           ractice-problems/
+                                                                 32
+
+
+
+
+                                                                 https://www.hackerearth.co
+                                                                 m/practice/data-structures/a
+                                                                 dvanced-data-structures/se
+                                                                 gment-trees/practice-proble
+                                 Segment Trees (Array and        ms/algorithm/array-and-goo
+    HackerEarth
+                                 Good Pairs)                     d-pairs-7f649027/
+
+
+                                                                 33
+
+
+
+
+                                                                 http://www.cs.cmu.edu/~clo/
+                                                                 www/CMU/DataStructures/L
+                                 Tree Data Structure &amp;           essons/lesson4_1.htm
+    Deep Dive
+                                 Non-Linear Overview
+                                                                 2
+
+
+
+
+                                                                 https://github.com/PacktPub
+                                                                 lishing/Learn-Data-Structure
+                                 Chapters 4 &amp; 7                  s-and-Algorithms-with-Gola
+                                 (binary_search_tree.go,         ng
+    Book Source
+                                 avl_tree.go,
+                                 cache_management.go)
+                                                                 2</pre></section><p><a href="/learn/binary-trees/">Read the related GoPathshala lesson</a> · <a href="https://go.dev/play/">Open Go Playground</a> · <a href="/go-study-plan/references/">Study plan references</a></p></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

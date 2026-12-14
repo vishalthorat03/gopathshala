@@ -1,0 +1,26 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decode exactly one JSON request object | GoPathshala</title><meta name="description" content="Decode one JSON object with a positive quantity. Reject unknown fields, a second JSON value, malformed input, and missing quantities."><link rel="canonical" href="https://gopathshala.pages.dev/practice/decode-exactly-one-json-request-object/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><script src="/shikshak-client.js" defer></script></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/search/">Search</a><a href="/shikshak/">GoShikshak</a></nav></header><main id="main"><p><a href="/practice/">All practice problems</a> · <a href="/topics/go-production-input-validation/">Read the topic guide</a></p><h1>Decode exactly one JSON request object</h1><p class="result-kind">Intermediate</p><section class="study-card"><h2>Problem</h2><p>Decode one JSON object with a positive quantity. Reject unknown fields, a second JSON value, malformed input, and missing quantities.</p><h2>Common trap</h2><p>One successful Decode means the first JSON value was parsed. It does not prove that the stream has ended. Decode again and require io.EOF. For a real HTTP handler, bound the body before decoding.</p><details><summary>Show a hint</summary><p>Use DisallowUnknownFields and validate the domain value after parsing. Test a valid first object followed by a second one.</p></details><h2>Complexity</h2><p>O(n) time for n input bytes, with bounded input recommended.</p><details><summary>Reveal Go solution and tests</summary><p>Save as example_test.go and run <code>go test example_test.go</code>.</p><pre><code id="study-code">package main
+import (
+ &quot;encoding/json&quot;
+ &quot;fmt&quot;
+ &quot;io&quot;
+ &quot;strings&quot;
+ &quot;testing&quot;
+)
+
+func decode(s string) (int, error) {
+ var request struct { Quantity int `json:&quot;quantity&quot;` }
+ reader := json.NewDecoder(strings.NewReader(s))
+ reader.DisallowUnknownFields()
+ if err := reader.Decode(&amp;request); err != nil { return 0, err }
+ var trailing any
+ if err := reader.Decode(&amp;trailing); err != io.EOF { return 0, fmt.Errorf(&quot;expected exactly one JSON value&quot;) }
+ if request.Quantity &lt;= 0 { return 0, fmt.Errorf(&quot;quantity must be positive&quot;) }
+ return request.Quantity, nil
+}
+
+func TestDecode(t *testing.T) {
+ if n, err := decode(&quot;{\&quot;quantity\&quot;:3} &quot;); err != nil || n != 3 { t.Fatalf(&quot;%d %v&quot;, n, err) }
+ for _, text := range []string{&quot;{}&quot;, &quot;null&quot;, &quot;{&quot;, &quot;{\&quot;quantity\&quot;:-1}&quot;, &quot;{\&quot;quantity\&quot;:2,\&quot;other\&quot;:0}&quot;, &quot;{\&quot;quantity\&quot;:2} {}&quot;} {
+  if _, err := decode(text); err == nil { t.Errorf(&quot;accepted %q&quot;, text) }
+ }
+}</code></pre><button type="button" data-copy>Copy example</button><p id="copy-feedback" role="status"></p></details></section><section class="study-card"><h2>References</h2><p>Hands-On Software Architecture with Golang, chapter 7 · PDF pp. 249–251, API interface constraints</p><ul><li><a href="https://pkg.go.dev/encoding/json#Decoder">Official technical reference</a></li><li><a href="/topics/go-production-input-validation/">GoPathshala worked lesson</a></li></ul></section></main><footer><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>

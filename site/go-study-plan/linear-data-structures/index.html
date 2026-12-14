@@ -1,0 +1,207 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Go stacks, queues, linked lists and channels | GoPathshala</title><meta name="description" content="Study-plan module 2 on Go stacks, queues, linked lists and channels, including practical traps, a Go coding challenge and practice references."><link rel="canonical" href="https://gopathshala.pages.dev/go-study-plan/linear-data-structures/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><style>.plan-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}.plan-text code{font-family:monospace}.plan-section{margin-block:1.6rem}</style></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/interview/">Interview</a><a href="/search/">Search</a></nav></header><main><h1>Go stacks, queues, linked lists and channels</h1><p><a href="/go-study-plan/">All study-plan modules</a></p><h2>Module 2: Linear Data Structures and Channel Synchronization</h2><section class="plan-section"><h3>Plain-English Mental Model</h3><pre class="plan-text">Linear structures arrange items sequentially, differing mainly in insertion rules and memory
+contiguity
+2
+
+. A Singly Linked List is a treasure hunt where each node holds data and a pointer to the next
+node; a Doubly Linked List (container/list) adds backward links so traversal works in both
+directions, while a Circular Ring (container/ring) links the tail back to the head
+2
+
+. A Stack behaves like stacked plates (Last-In, First-Out), a Queue behaves like a ticket line
+(First-In, First-Out), a Set enforces uniqueness via map[T]bool or map[T]struct{}, and a Heap
+(container/heap) acts as a partially ordered priority tournament keeping the minimum (or
+maximum) element at index 0
+2
+
+. In Go, channels serve as first-class thread-safe queues that replace brittle manual locking
+1
+
+.</pre></section><section class="plan-section"><h3>Related Topics and Tricky Traps</h3><pre class="plan-text">Pointer hygiene and method receivers account for most linear data-structure bugs in Go. When
+coding AddToHead or ReverseLinkedList, failing to check headNode != nil causes a panic on
+empty lists, and doubly linked lists require updating both previousNode.nextNode and
+nextNode.previousNode without dropping head or tail links
+2
+
+. Standard container/list and container/heap store interface{} values, requiring type assertions
+at read time
+2
+
+. In container/heap, implementing Push and Pop with value receivers instead of pointer
+receivers (*IntegerHeap) causes slice mutations to be discarded on a copy
+2
+
+.
+When turning linear queues into synchronized concurrent structures—such as coordinating
+passenger and ticket queues with channels—unbuffered channels block until both sender and
+receiver meet
+1
+
+. Wrapping sends and receives inside select with time.After or context.Done() prevents
+goroutines from hanging indefinitely when a peer stalls or exits
+2
+
+.</pre></section><section class="plan-section"><h3>Unified Coding Challenge: Thread-Safe Bounded Blocking Queue with</h3><pre class="plan-text">Timeout
+This exercise implements a generic bounded blocking queue using a buffered Go channel
+(mirroring LeetCode 1188, Design Bounded Blocking Queue
+25
+
+) combined with timeout guards from
+2
+
+. Paste into https://go.dev/play/
+4
+
+:
+
+
+    Go‎
+    package main
+
+    import (
+    ​      &quot;errors&quot;
+    ​      &quot;fmt&quot;
+    ​      &quot;sync&quot;
+    ​      &quot;time&quot;
+    )
+
+    type BoundedQueue[T any] struct {
+    ​      items chan T
+    }
+func NewBoundedQueue[T any](capacity int) *BoundedQueue[T] {
+​      return &amp;BoundedQueue[T]{items: make(chan T, capacity)}
+}
+
+func (q *BoundedQueue[T]) Enqueue(val T, timeout time.Duration) error {
+​      select {
+​      case q.items &lt;- val:
+​      ​      return nil
+​      case &lt;-time.After(timeout):
+​      ​      return errors.New(&quot;enqueue timeout: queue full&quot;)
+​      }
+}
+
+func (q *BoundedQueue[T]) Dequeue(timeout time.Duration) (T, error) {
+​      var zero T
+​      select {
+​      case val := &lt;-q.items:
+​      ​      return val, nil
+​      case &lt;-time.After(timeout):
+​      ​      return zero, errors.New(&quot;dequeue timeout: queue empty&quot;)
+​      }
+}
+
+func main() {
+​      q := NewBoundedQueue[string](2)
+​      var wg sync.WaitGroup
+
+​     wg.Add(1)
+​     go func() {
+​     ​      defer wg.Done()
+​     ​      for _, job := range []string{&quot;job-A&quot;, &quot;job-B&quot;, &quot;job-C&quot;} {
+​     ​      ​      if err := q.Enqueue(job, 100*time.Millisecond); err != nil {
+​     ​      ​      ​      fmt.Println(&quot;Producer:&quot;, err)
+​     ​      ​      } else {
+​     ​      ​      ​      fmt.Println(&quot;Enqueued:&quot;, job)
+​     ​      ​      }
+​     ​      }
+​     }()
+
+​     time.Sleep(50 * time.Millisecond)
+
+​     wg.Add(1)
+​     go func() {
+​     ​      defer wg.Done()
+​     ​      for i := 0; i &lt; 3; i++ {
+​     ​      ​      val, err := q.Dequeue(150 * time.Millisecond)
+​     ​      ​      if err != nil {
+ ​      ​      ​    ​      fmt.Println(&quot;Consumer:&quot;, err)
+ ​      ​      ​    ​      return
+ ​      ​      ​    }
+ ​      ​      ​    fmt.Println(&quot;Dequeued:&quot;, val)
+ ​      ​      }
+ ​      }()
+ ​      wg.Wait()
+ }</pre></section><section class="plan-section"><h3>Practice and Reference Links</h3><pre class="plan-text">Resource Type              Topic / Problem                Verified Link
+
+
+
+                                                           https://leetcode.com/proble
+                                                           ms/merge-k-sorted-lists/
+                            23. Merge k Sorted Lists
+ LeetCode
+                            (Min-Heap + Linked List)
+                                                           26
+
+
+
+
+                                                           https://leetcode.com/proble
+                                                           ms/sliding-window-maximu
+                            239. Sliding Window            m/
+ LeetCode                   Maximum (Monotonic
+                            Deque)
+                                                           27
+
+
+
+
+                                                           https://walkccc.me/LeetCod
+                                                           e/topics/system-design/con
+                            Concurrency Track (incl.       currency/
+ LeetCode List              1188 Bounded Blocking
+                            Queue)
+                                                           25
+                                              https://www.hackerrank.com
+                                              /challenges/reverse-a-linked
+                                              -list/problem
+HackerRank       Reverse a Linked List
+
+                                              28
+
+
+
+
+                                              https://www.hackerrank.com
+                                              /challenges/balanced-brack
+                                              ets/problem
+HackerRank       Balanced Brackets (Stack)
+
+                                              29
+
+
+
+
+                                              https://www.hackerrank.com
+                                              /interview/interview-preparat
+                 Linked Lists Interview Kit   ion-kit/linked-lists/challenge
+HackerRank Kit   (Cycle Detection, Doubly     s
+                 Linked List)
+                                              30
+
+
+
+
+                                              https://gobyexample.com/
+
+
+                                              9
+
+                 Go by Example: Worker
+Go Reference
+                 Pools, Channels, Mutexes
+                                              and
+                                              https://github.com/hieuvp/le
+                                              arning-golang/blob/master/g
+                                              o-by-example-concurrency/
+                                              README.md
+                                                                    10
+
+
+
+
+                                                                    https://github.com/PacktPub
+                                                                    lishing/Learn-Data-Structure
+                                   Chapter 3 Linear DS Code         s-and-Algorithms-with-Gola
+    Book Source                    (sync_queue.go, stack.go,        ng
+                                   set.go)
+                                                                    2</pre></section><p><a href="/learn/queues/">Read the related GoPathshala lesson</a> · <a href="https://go.dev/play/">Open Go Playground</a> · <a href="/go-study-plan/references/">Study plan references</a></p></main><footer><a href="/roadmap/">Learning roadmap</a></footer></body></html>

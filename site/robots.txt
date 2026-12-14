@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gopathshala.pages.dev/sitemap.xml

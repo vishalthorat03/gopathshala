@@ -1,0 +1,34 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reserve the last seat without overselling | GoPathshala</title><meta name="description" content="Implement a reservation method that returns true only if it decrements available seats. Launch multiple callers against one seat and prove that exactly one succeeds."><link rel="canonical" href="https://gopathshala.pages.dev/practice/reserve-the-last-seat-without-overselling/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><script src="/shikshak-client.js" defer></script></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/search/">Search</a><a href="/shikshak/">GoShikshak</a></nav></header><main id="main"><p><a href="/practice/">All practice problems</a> · <a href="/topics/data-races-and-go-s-memory-model/">Read the topic guide</a></p><h1>Reserve the last seat without overselling</h1><p class="result-kind">Advanced</p><section class="study-card"><h2>Problem</h2><p>Implement a reservation method that returns true only if it decrements available seats. Launch multiple callers against one seat and prove that exactly one succeeds.</p><h2>Common trap</h2><p>Protect the whole check-and-update. Making each operation individually atomic does not prevent two callers from seeing one available seat before either decrements it.</p><details><summary>Show a hint</summary><p>Keep the check and decrement in one critical section. Use a WaitGroup and count actual successes in the test.</p></details><h2>Complexity</h2><p>O(1) work per attempt, excluding time waiting for the lock.</p><details><summary>Reveal Go solution and tests</summary><p>Save as example_test.go and run <code>go test example_test.go</code>.</p><pre><code id="study-code">package main
+import (
+ &quot;sync&quot;
+ &quot;sync/atomic&quot;
+ &quot;testing&quot;
+)
+
+type inventory struct {
+ mu sync.Mutex
+ seats int
+}
+
+func (i *inventory) reserve() bool {
+ i.mu.Lock()
+ defer i.mu.Unlock()
+ if i.seats &lt;= 0 { return false }
+ i.seats--
+ return true
+}
+
+func TestLastSeat(t *testing.T) {
+ inv := inventory{seats: 1}
+ var wins atomic.Int32
+ var group sync.WaitGroup
+ for i := 0; i &lt; 32; i++ {
+  group.Add(1)
+  go func() {
+   defer group.Done()
+   if inv.reserve() { wins.Add(1) }
+  }()
+ }
+ group.Wait()
+ if wins.Load() != 1 || inv.seats != 0 { t.Fatalf(&quot;wins=%d seats=%d&quot;, wins.Load(), inv.seats) }
+}</code></pre><button type="button" data-copy>Copy example</button><p id="copy-feedback" role="status"></p></details></section><section class="study-card"><h2>References</h2><p>Hands-On Software Architecture with Golang, chapter 1 · PDF pp. 48–50, concurrent access</p><ul><li><a href="https://go.dev/ref/mem">Official technical reference</a></li><li><a href="/topics/data-races-and-go-s-memory-model/">GoPathshala worked lesson</a></li></ul></section></main><footer><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>

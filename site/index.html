@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoPathshala | Learn Golang with Examples and Coding Questions</title>
+  <meta name="description" content="Learn Golang in simple Indian English with 10 guided modules, 29 lessons, runnable examples, diagrams, quizzes and coding questions on data structures and concurrency.">
+  <link rel="canonical" href="https://gopathshala.pages.dev/">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            go: {
+              cyan: '#00ADD8',
+              dark: '#007D9C',
+              light: '#E0F7FC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .code-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .code-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+<meta property="og:url" content="https://gopathshala.pages.dev/"><link rel="stylesheet" href="/account.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"GoPathshala","url":"https://gopathshala.pages.dev/","inLanguage":"en"}</script>
+<meta name="google-site-verification" content="xpJ-Pxxh8wbQ_UuLbkcqDxwHJ7NJ-9H76IpI9EDrMPc" />
+<style>@media(max-width:520px){.site-header-layout .nav-tab{padding-inline:.4rem}.site-header-layout .nav-tab svg{display:none}}</style><link rel="stylesheet" href="/learning.css?v=hero2">
+<link rel="icon" href="/gopathshala-icon.png"></head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 site-header-layout">
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" type="button" aria-label="Open curriculum menu" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2.5 cursor-pointer" id="brand-home">
+          <img src="/gopathshala-icon.png" width="36" height="36" class="rounded-xl" alt="">
+          <div>
+            <div class="font-bold text-base sm:text-lg leading-tight tracking-tight flex items-center gap-1.5">
+              <span>GoPathshala</span>
+              <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300">Beginner to advanced</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Go examples, data structures and concurrency</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <nav aria-label="Course views" class="course-tabs flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button type="button" data-view="learn" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Modules</span>
+        </button>
+        <button type="button" data-view="problems" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span>Problems</span>
+        </button>
+        <button type="button" data-view="cheatsheet" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Cheat Sheet</span>
+          <span class="sm:hidden">Notes</span>
+        </button>
+      <a class="px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold" href="/questions/">Q&amp;A</a></nav>
+
+      <!-- Right Actions: Progress & Theme -->
+      <div class="header-actions flex items-center gap-2"><div id="account-mount"></div>
+        <div class="hidden md:flex items-center gap-2 text-xs font-medium bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+          <span class="text-slate-500 dark:text-slate-400">Progress:</span>
+          <span id="header-progress-text" class="font-bold text-cyan-600 dark:text-cyan-400">0%</span>
+        </div>
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6"><section class="learning-hero" aria-labelledby="learning-title"><div><h2 id="learning-title">Learn Go, one example at a time</h2><p>Read a full lesson, run an example, and try a coding question. Start with the basics or jump to backend Go.</p><div class="learning-hero-actions"><a class="lesson-primary" href="/learn/hello-go/">Start the Go course</a><a class="lesson-secondary" href="/topics/">Explore deep dives</a></div><p class="mt-3 text-sm"><a class="underline" href="/topics/go-interfaces-and-typed-nil/">Why a nil pointer inside a Go interface is not nil</a> · <a class="underline" href="/go-study-plan/">12-week Go study plan</a></p></div><img src="/learning-illustration.jpg" width="760" height="507" alt="A friendly robot carries a data parcel between two workstations"><nav class="hero-resources" aria-label="Learning resources"><a href="/roadmap/">Learning roadmap</a><a href="/interview/">Mock interview</a><a href="/practice/">Coding practice</a><a href="/questions/">Engineering Q&amp;A</a><a href="/shikshak/">GoShikshak</a><a href="/search/">Search</a></nav></section><details class="lesson-directory"><summary>Browse all 29 full lessons</summary><div class="lesson-tracks"><section><h3>Start here</h3><ul><li><a href="/learn/hello-go/">Hello, Go</a></li><li><a href="/learn/variables-and-types/">Variables and types</a></li><li><a href="/learn/conditions/">Conditions</a></li><li><a href="/learn/loops/">Loops</a></li><li><a href="/learn/functions/">Functions</a></li></ul></section><section><h3>Core Go</h3><ul><li><a href="/learn/arrays-and-slices/">Arrays and slices</a></li><li><a href="/learn/maps/">Maps</a></li><li><a href="/learn/strings-and-runes/">Strings and runes</a></li><li><a href="/learn/structs-and-methods/">Structs and methods</a></li><li><a href="/learn/pointers/">Pointers</a></li><li><a href="/learn/interfaces/">Interfaces</a></li><li><a href="/learn/errors-and-defer/">Errors and defer</a></li><li><a href="/learn/generics/">Generics</a></li></ul></section><section><h3>Data structures</h3><ul><li><a href="/learn/stacks/">Stacks</a></li><li><a href="/learn/queues/">Queues</a></li><li><a href="/learn/linked-lists/">Linked lists</a></li><li><a href="/learn/binary-trees/">Binary trees</a></li><li><a href="/learn/graphs-and-bfs/">Graphs and BFS</a></li></ul></section><section><h3>Concurrency</h3><ul><li><a href="/learn/goroutines-and-channels/">Goroutines and channels</a></li><li><a href="/learn/waitgroup-and-mutex/">WaitGroup and mutex</a></li><li><a href="/learn/context-and-cancellation/">Context and cancellation</a></li><li><a href="/learn/bounded-worker-pools/">Bounded worker pools</a></li><li><a href="/learn/buffered-channels-and-select/">Buffered channels and select</a></li><li><a href="/learn/race-detection/">Race detection</a></li></ul></section><section><h3>Backend Go</h3><ul><li><a href="/learn/json/">JSON</a></li><li><a href="/learn/http-handlers/">HTTP handlers</a></li><li><a href="/learn/sql-transactions/">SQL transactions</a></li><li><a href="/learn/table-driven-tests/">Table-driven tests</a></li><li><a href="/learn/build-an-api-endpoint/">Build an API endpoint</a></li></ul></section></div></details>
+    <!-- VIEW 1: LEARN MODULES -->
+    <div id="view-learn" class="flex flex-col lg:flex-row gap-6">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-4 transform -translate-x-full transition-transform duration-200 lg:static lg:translate-x-0 lg:w-72 lg:shrink-0 lg:rounded-2xl lg:border lg:h-[calc(100vh-6.5rem)] lg:sticky lg:top-20 flex flex-col">
+        <div class="flex items-center justify-between mb-3 lg:hidden">
+          <span class="font-bold text-sm text-slate-700 dark:text-slate-200">Go Curriculum</span>
+          <button id="close-sidebar-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Overall Progress Card -->
+        <div class="p-3.5 rounded-xl bg-gradient-to-br from-cyan-50 to-sky-50 dark:from-cyan-950/40 dark:to-slate-800/80 border border-cyan-100 dark:border-cyan-900/40 mb-4">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-cyan-900 dark:text-cyan-200">Your Go Journey</span>
+            <span id="sidebar-progress-label" class="text-cyan-700 dark:text-cyan-400">0/10 Topics</span>
+          </div>
+          <div class="w-full h-2 bg-white dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="sidebar-progress-bar" class="h-full bg-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+            <span id="sidebar-problems-label">0/21 Problems Solved</span>
+            <button id="reset-progress-btn" type="button" class="underline hover:text-rose-500 transition-colors">Reset</button>
+          </div>
+        </div>
+
+        <!-- Module List -->
+        <div id="module-list" class="flex-1 overflow-y-auto sidebar-scroll space-y-1.5 pr-1"></div>
+      </aside>
+
+      <!-- Main Topic Content -->
+      <main id="module-content" class="flex-1 min-w-0 space-y-6"><h1 class="text-3xl font-bold">Learn Golang with GoPathshala</h1><p>Learn Golang in simple Indian English with 10 guided modules, 29 lessons, runnable examples, diagrams, quizzes and coding questions on data structures and concurrency.</p><section class="rounded-2xl border border-slate-300 dark:border-slate-700 p-5"><h2 class="text-lg font-bold mb-2">Browse all Go lessons</h2><ul class="grid sm:grid-cols-2 gap-2"><li><a class="underline" href="/learn/hello-go/">Hello, Go</a></li><li><a class="underline" href="/learn/variables-and-types/">Variables and types</a></li><li><a class="underline" href="/learn/conditions/">Conditions</a></li><li><a class="underline" href="/learn/loops/">Loops</a></li><li><a class="underline" href="/learn/functions/">Functions</a></li><li><a class="underline" href="/learn/arrays-and-slices/">Arrays and slices</a></li><li><a class="underline" href="/learn/maps/">Maps</a></li><li><a class="underline" href="/learn/strings-and-runes/">Strings and runes</a></li><li><a class="underline" href="/learn/structs-and-methods/">Structs and methods</a></li><li><a class="underline" href="/learn/pointers/">Pointers</a></li><li><a class="underline" href="/learn/interfaces/">Interfaces</a></li><li><a class="underline" href="/learn/errors-and-defer/">Errors and defer</a></li><li><a class="underline" href="/learn/generics/">Generics</a></li><li><a class="underline" href="/learn/stacks/">Stacks</a></li><li><a class="underline" href="/learn/queues/">Queues</a></li><li><a class="underline" href="/learn/linked-lists/">Linked lists</a></li><li><a class="underline" href="/learn/binary-trees/">Binary trees</a></li><li><a class="underline" href="/learn/graphs-and-bfs/">Graphs and BFS</a></li><li><a class="underline" href="/learn/goroutines-and-channels/">Goroutines and channels</a></li><li><a class="underline" href="/learn/waitgroup-and-mutex/">WaitGroup and mutex</a></li><li><a class="underline" href="/learn/context-and-cancellation/">Context and cancellation</a></li><li><a class="underline" href="/learn/bounded-worker-pools/">Bounded worker pools</a></li><li><a class="underline" href="/learn/buffered-channels-and-select/">Buffered channels and select</a></li><li><a class="underline" href="/learn/race-detection/">Race detection</a></li><li><a class="underline" href="/learn/json/">JSON</a></li><li><a class="underline" href="/learn/http-handlers/">HTTP handlers</a></li><li><a class="underline" href="/learn/sql-transactions/">SQL transactions</a></li><li><a class="underline" href="/learn/table-driven-tests/">Table-driven tests</a></li><li><a class="underline" href="/learn/build-an-api-endpoint/">Build an API endpoint</a></li></ul></section></main>
+    </div>
+
+    <!-- VIEW 2: ALL PROBLEMS BANK -->
+    <div id="view-problems" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">DSA &amp; Concurrency Problem Bank</h1>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Curated LeetCode &amp; HackerRank problems from basic loops to Go concurrency — with Desi hints and idiomatic Go solutions.</p>
+          </div>
+          <div class="flex items-center gap-3 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-900 px-4 py-2.5 rounded-xl shrink-0">
+            <i data-lucide="trophy" class="w-5 h-5 text-cyan-600 dark:text-cyan-400"></i>
+            <div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Problems Solved</div>
+              <div id="bank-solved-count" class="font-bold text-sm text-cyan-700 dark:text-cyan-300">0 / 21</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="filter-search" type="text" placeholder="Search problem or topic..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+          <select id="filter-platform" class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <option value="All">All Platforms</option>
+            <option value="LeetCode">LeetCode</option>
+            <option value="HackerRank">HackerRank</option>
+          </select>
+          <select id="filter-difficulty" class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <option value="All">All Difficulties</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+          </select>
+          <select id="filter-category" class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <option value="All">All Categories</option>
+            <option value="Basics">Basics &amp; Loops</option>
+            <option value="Arrays & Strings">Arrays &amp; Strings</option>
+            <option value="Maps & Hashing">Maps &amp; Hashing</option>
+            <option value="Stack & Queue">Stack &amp; Queue</option>
+            <option value="Linked List">Linked List</option>
+            <option value="Trees & Graphs">Trees &amp; Graphs</option>
+            <option value="Concurrency">Concurrency</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="problems-grid" class="space-y-4"></div>
+    </div>
+
+    <!-- VIEW 3: GO CHEAT SHEET -->
+    <div id="view-cheatsheet" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+        <h1 class="text-2xl font-extrabold tracking-tight">Golang Quick Cheat Sheet (Interview Ready)</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Last-minute revision notes in simple Indian English for coding rounds and backend interviews.</p>
+      </div>
+      <div id="cheatsheet-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </div>
+  </div>
+
+  
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none bg-slate-900 dark:bg-cyan-600 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-white"></i>
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. CURRICULUM & PROBLEM DATA
+    // ==========================================
+    const MODULES = [
+      {
+        id: 1,
+        level: 'Beginner',
+        badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        title: 'Go Basics & Setup',
+        subtitle: 'package main, var vs :=, zero values & iota',
+        funda: "Go is a compiled language for command-line tools, APIs and services. Executables use <code>package main</code>. Go initialises imported packages and package variables before calling <code>func main()</code>.",
+        analogy: `Think of <code>var x int = 10</code> vs <code>x := 10</code> like ordering at a South Indian restaurant. Writing <code>var x int = 10</code> is saying "Please give me 1 plate of steamed rice cake called Idli." Writing <code>x := 10</code> is just saying "Idli laana!" — Go automatically understands the type! Also, if you declare a variable without a value, Go never leaves garbage in it; it gives a clean <strong>Zero Value</strong> (0 for int, "" for string, false for bool).`,
+        codeTitle: 'basics.go',
+        code: `package main
+
+import "fmt"
+
+const (
+    StatusPending = iota // 0
+    StatusActive         // 1
+    StatusDone           // 2
+)
+
+func main() {
+    // Long declaration
+    var name string = "Student 1"
+    // Short declaration (only inside functions!)
+    age := 24
+    var isReady bool // Zero value: false
+
+    fmt.Printf("Namaste %s! Age: %d, Ready: %v, Status: %d\\n", name, age, isReady, StatusActive)
+}`,
+        takeaways: [
+          'Short declaration <code>:=</code> works ONLY inside functions, never at package level.',
+          'Unused variables or unused imports cause a compile-time error in Go — keeps code super clean!',
+          'Capitalized names (like <code>fmt.Println</code>) are Exported (public); lowercase names are private to the package.'
+        ],
+        quiz: {
+          question: 'What happens if you declare `var count int` inside main() and never use it?',
+          options: [
+            'It prints a warning and runs fine',
+            'Compilation fails with "count declared and not used"',
+            'Go assigns nil to count'
+          ],
+          correctIndex: 1,
+          explanation: 'Go is strict about clean code: an unused local variable is a compile-time error!'
+        },
+        problemIds: ['hr-solve-me-first']
+      },
+      {
+        id: 2,
+        level: 'Beginner',
+        badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        title: 'Control Flow & Functions',
+        subtitle: 'for loop, switch, multiple returns & defer',
+        funda: `Go keeps life simple: there is NO <code>while</code> or <code>do-while</code> loop! Only <code>for</code> handles everything. In <code>if</code> statements, you don't put parentheses <code>()</code> around the condition, and <code>switch</code> automatically breaks after a matching case (no accidental fallthrough!).`,
+        analogy: `Functions in Go can return <strong>multiple values</strong> — usually <code>(result, error)</code>. Think of it like an ATM: it gives you both cash AND a receipt/error message together. And <code>defer</code>? Think of <code>defer</code> like locking the main door when you leave home — no matter how you exit the function (even if an error happens), the deferred statement runs right before the function finishes!`,
+        codeTitle: 'control_flow.go',
+        code: `package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+func divide(a, b int) (int, error) {
+    if b == 0 {
+        return 0, errors.New("bhai, zero se divide mat karo")
+    }
+    return a / b, nil
+}
+
+func main() {
+    defer fmt.Println("Cleanup done at the very end!")
+
+    // Go's 'while' style loop using 'for'
+    sum := 0
+    for i := 1; i <= 5; i++ {
+        sum += i
+    }
+
+    if ans, err := divide(10, 2); err != nil {
+        fmt.Println("Error:", err)
+    } else {
+        fmt.Println("Sum:", sum, "| Divide:", ans)
+    }
+}`,
+        takeaways: [
+          'Multiple <code>defer</code> calls execute in LIFO (Last-In, First-Out) order — like a stack of plates.',
+          'Always check <code>if err != nil</code> immediately after a function call.',
+          'Use <code>for _, val := range slice</code> when you want to iterate cleanly over collections.'
+        ],
+        quiz: {
+          question: 'In what order do two defer statements execute: `defer fmt.Print("A")` followed by `defer fmt.Print("B")`?',
+          options: [
+            'AB (First-In, First-Out)',
+            'BA (Last-In, First-Out)',
+            'Random order'
+          ],
+          correctIndex: 1,
+          explanation: 'Defer pushes calls onto a stack, so the last deferred call ("B") executes first, printing BA.'
+        },
+        problemIds: ['hr-simple-array-sum']
+      },
+      {
+        id: 3,
+        level: 'Beginner',
+        badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        title: 'Arrays, Slices & Strings',
+        subtitle: 'len vs cap, append internals, rune vs byte',
+        funda: `In Go, Arrays have a fixed size (e.g. <code>[3]int</code>) and are passed by value (copied). So 99% of the time in real projects and LeetCode, we use <strong>Slices</strong> (<code>[]int</code>), which are dynamic, lightweight views over an underlying array.`,
+        analogy: `Imagine an Array is a fixed 4-seater auto-rickshaw — if a 5th friend comes, bad luck! A <strong>Slice</strong> is like booking a cab that upgrades from a Hatchback to an SUV automatically when more people join (Go doubles the capacity <code>cap</code> when <code>append</code> overflows!). And for Strings: Go strings are UTF-8 bytes, so for Unicode/Hindi/emoji characters, convert to <code>[]rune</code> instead of indexing bytes directly.`,
+        codeTitle: 'slices_strings.go',
+        code: `package main
+
+import "fmt"
+
+func main() {
+    // Pre-allocate slice with length 0 and capacity 4 (fast!)
+    nums := make([]int, 0, 4)
+    nums = append(nums, 10, 20, 30)
+    fmt.Printf("len=%d cap=%d slice=%v\\n", len(nums), cap(nums), nums)
+
+    // Sub-slicing [start:end] (end is excluded)
+    sub := nums[1:3] // [20, 30]
+    fmt.Println("Sub-slice:", sub)
+
+    // String iteration with rune (safe for all Unicode)
+    word := "Goनमस्ते"
+    for idx, ch := range word {
+        fmt.Printf("ByteIdx:%d Char:%c\\n", idx, ch)
+    }
+}`,
+        takeaways: [
+          'Always assign back the result of append: <code>s = append(s, x)</code>.',
+          '<code>make([]int, 0, n)</code> avoids repeated memory reallocations in DSA problems.',
+          'Strings are immutable in Go; use <code>[]byte(s)</code> or <code>strings.Builder</code> when modifying strings in a loop.'
+        ],
+        quiz: {
+          question: 'Why should you use `strings.Builder` instead of `s += char` inside a large loop?',
+          options: [
+            'Strings are immutable, so `+=` allocates a brand new string every iteration (O(n²))',
+            '`+=` does not compile for strings in Go',
+            'strings.Builder automatically sorts the characters'
+          ],
+          correctIndex: 0,
+          explanation: 'In Go, strings are immutable. Concatenating in a loop creates O(n²) memory copies; strings.Builder does it in O(n).'
+        },
+        problemIds: ['hr-left-rotation', 'lc-217', 'lc-242']
+      },
+      {
+        id: 4,
+        level: 'Intermediate',
+        badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+        title: 'Maps, Structs & Pointers',
+        subtitle: 'comma-ok idiom, struct methods & *T pointers',
+        funda: `Go doesn't have classes! Instead, it uses <strong>Structs</strong> (data) + <strong>Methods</strong> (behavior). Maps (<code>map[K]V</code>) give O(1) average lookup like Python dicts or Java HashMaps. Pointers (<code>*T</code>) let you pass memory addresses so a function can modify the original struct without copying it.`,
+        analogy: `Think of a <strong>Pointer</strong> like sharing a Google Doc link instead of emailing a PDF attachment. If you pass a value (PDF), the other person edits their own copy. If you pass a pointer <code>&user</code> (Google Doc link), changes happen directly on the original! And in Maps, always use the <strong>comma-ok idiom</strong>: <code>val, ok := m[key]</code> — it tells you clearly whether the key actually exists or just returned 0.`,
+        codeTitle: 'maps_structs.go',
+        code: `package main
+
+import "fmt"
+
+type Developer struct {
+    Name   string
+    Skills []string
+    XP     int
+}
+
+// Pointer receiver (*Developer) modifies original struct
+func (d *Developer) LevelUp(points int) {
+    d.XP += points
+}
+
+func main() {
+    dev := Developer{Name: "User C", Skills: []string{"Go", "Docker"}, XP: 100}
+    dev.LevelUp(50)
+    fmt.Println(dev.Name, "XP:", dev.XP) // 150
+
+    // Map with comma-ok check
+    scores := map[string]int{"User C": 95}
+    if val, ok := scores["User B"]; !ok {
+        fmt.Println("User B not found, zero value was:", val)
+    }
+}`,
+        takeaways: [
+          'Reading from a <code>nil</code> map is safe (returns zero value), but writing to a <code>nil</code> map causes a PANIC! Always initialize with <code>make(map[K]V)</code> or <code>map[K]V{}</code>.',
+          'Map iteration order in Go is intentionally randomized — never depend on map order.',
+          'Use pointer receivers <code>(d *Developer)</code> if the method mutates the struct or the struct is large.'
+        ],
+        quiz: {
+          question: 'What happens if you write `var m map[string]int; m["a"] = 1`?',
+          options: [
+            'Go automatically initializes the map and sets "a" to 1',
+            'Runtime panic: assignment to entry in nil map',
+            'Compile error'
+          ],
+          correctIndex: 1,
+          explanation: 'A zero-value map is nil. You must initialize it using `make(map[string]int)` or `{}` before inserting keys.'
+        },
+        problemIds: ['lc-1', 'lc-49']
+      },
+      {
+        id: 5,
+        level: 'Intermediate',
+        badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+        title: 'Interfaces, Generics & Errors',
+        subtitle: 'Duck typing, any, custom errors & [T any]',
+        funda: `In Java, you write <code>class UPI implements Payment</code>. In Go, interfaces are <strong>implicit</strong> (duck typing): if your struct has the required methods, it automatically implements the interface! Since Go 1.18, we also have <strong>Generics</strong> (<code>[T comparable]</code>) so you don't have to duplicate functions for <code>int</code> and <code>float64</code>.`,
+        analogy: `Think of a Go Interface like a 3-pin power socket. The socket doesn't care if you plug in a phone charger, a laptop, or a mixer-grinder — as long as it has 3 pins (the methods), it fits! That's why Go code is super decoupled and easy to unit-test with mocks.`,
+        codeTitle: 'interfaces_generics.go',
+        code: `package main
+
+import "fmt"
+
+type Notifier interface {
+    Send(msg string)
+}
+
+type WhatsApp struct{ Number string }
+
+// Implicitly implements Notifier!
+func (w WhatsApp) Send(msg string) {
+    fmt.Printf("WhatsApp to %s: %s\\n", w.Number, msg)
+}
+
+// Generic function (Go 1.18+)
+func Contains[T comparable](items []T, target T) bool {
+    for _, v := range items {
+        if v == target {
+            return true
+        }
+    }
+    return false
+}
+
+func main() {
+    var n Notifier = WhatsApp{Number: "+91-98765XXXXX"}
+    n.Send("Your Go build passed!")
+    fmt.Println("Found Go?", Contains([]string{"Java", "Go", "Rust"}, "Go"))
+}`,
+        takeaways: [
+          'Keep interfaces small in Go (1–2 methods like <code>io.Reader</code> and <code>io.Writer</code>).',
+          '<code>any</code> is an alias for <code>interface{}</code> (accepts any type).',
+          'Use <code>errors.Is(err, target)</code> and <code>errors.As(err, &customErr)</code> for wrapped errors.'
+        ],
+        quiz: {
+          question: 'How does a struct implement an interface in Go?',
+          options: [
+            'Using the `implements` keyword',
+            'Automatically, by defining all methods declared in the interface',
+            'By embedding the interface inside the struct'
+          ],
+          correctIndex: 1,
+          explanation: 'Go uses structural/implicit interface satisfaction — no `implements` keyword exists.'
+        },
+        problemIds: ['lc-380']
+      },
+      {
+        id: 6,
+        level: 'DSA in Go',
+        badgeColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
+        title: 'Linked Lists, Stacks & Queues',
+        subtitle: 'ListNode pointers, slice stacks & container/list',
+        funda: `Go doesn't have built-in <code>Stack</code> or <code>Queue</code> classes like Java/C++, because a Go <strong>Slice</strong> does both in 2 lines! For Linked Lists, we define a <code>ListNode</code> struct with a pointer <code>Next *ListNode</code>. For O(1) doubly-linked list operations (like LRU Cache), Go's standard library gives <code>container/list</code>.`,
+        analogy: `A <strong>Stack</strong> is like a stack of chapatis on a plate (Last-In, First-Out: push with <code>append</code>, pop from the end <code>s[:len(s)-1]</code>). A <strong>Queue</strong> is like a chai stall line (First-In, First-Out: enqueue with <code>append</code>, dequeue from front <code>q[1:]</code>).`,
+        codeTitle: 'dsa_linear.go',
+        code: `package main
+
+import "fmt"
+
+type ListNode struct {
+    Val  int
+    Next *ListNode
+}
+
+func main() {
+    // Stack using slice
+    stack := []int{}
+    stack = append(stack, 10, 20)
+    top := stack[len(stack)-1]
+    stack = stack[:len(stack)-1] // Pop
+    fmt.Println("Popped:", top, "Remaining:", stack)
+
+    // Queue using slice
+    queue := []string{"Order1", "Order2"}
+    front := queue[0]
+    queue = queue[1:] // Dequeue
+    fmt.Println("Served:", front, "Next:", queue)
+}`,
+        takeaways: [
+          'Always check <code>len(stack) > 0</code> before popping or peeking to avoid index-out-of-range panics.',
+          'For Linked Lists, a <code>dummy := &ListNode{}</code> node eliminates messy edge cases for the head pointer.',
+          'In <code>LRU Cache</code>, combining a <code>map[int]*list.Element</code> with <code>container/list</code> gives O(1) Get and Put.'
+        ],
+        quiz: {
+          question: 'How do you pop the top element from a slice-based stack `st` in Go?',
+          options: [
+            'st.pop()',
+            'st = st[:len(st)-1]',
+            'delete(st, len(st)-1)'
+          ],
+          correctIndex: 1,
+          explanation: 'Slices are re-sliced using `st = st[:len(st)-1]` to remove the last element in O(1) time.'
+        },
+        problemIds: ['lc-20', 'hr-balanced-brackets', 'lc-155', 'lc-232', 'lc-206', 'lc-21', 'lc-146']
+      },
+      {
+        id: 7,
+        level: 'DSA in Go',
+        badgeColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
+        title: 'Trees, Graphs & Recursion',
+        subtitle: 'TreeNode, BFS queue, DFS & Topological Sort',
+        funda: `Trees and Graphs are super clean in Go. A Binary Tree node is just <code>type TreeNode struct { Val int; Left, Right *TreeNode }</code>. For Graphs, an adjacency list is simply <code>adj := make([][]int, n)</code> or <code>map[int][]int</code>. BFS uses a slice queue, and DFS uses recursion or a slice stack.`,
+        analogy: `<strong>BFS (Breadth-First Search)</strong> is like spreading news floor-by-floor in an apartment building (you finish Floor 1 completely before going to Floor 2). <strong>DFS (Depth-First Search)</strong> is like exploring one metro line all the way to the last station before backtracking to try another branch.`,
+        codeTitle: 'trees_graphs.go',
+        code: `package main
+
+import "fmt"
+
+type TreeNode struct {
+    Val   int
+    Left  *TreeNode
+    Right *TreeNode
+}
+
+func inorder(root *TreeNode) {
+    if root == nil {
+        return
+    }
+    inorder(root.Left)
+    fmt.Print(root.Val, " ")
+    inorder(root.Right)
+}
+
+func main() {
+    root := &TreeNode{Val: 2, Left: &TreeNode{Val: 1}, Right: &TreeNode{Val: 3}}
+    fmt.Print("Inorder: ")
+    inorder(root) // 1 2 3
+    fmt.Println()
+}`,
+        takeaways: [
+          'In BFS level-order traversal, capture <code>size := len(queue)</code> at the start of each level before pushing children.',
+          'In Grid DFS (like Number of Islands), mark visited cells in-place (e.g., <code>grid[r][c] = \'0\'</code>) to save O(m*n) visited-set memory.',
+          'For Kahn\'s Topological Sort, track <code>indegree := make([]int, n)</code> and start BFS with all 0-indegree nodes.'
+        ],
+        quiz: {
+          question: 'Why do we store `levelSize := len(queue)` before the inner loop in BFS Level Order Traversal?',
+          options: [
+            'Because Go slices cannot grow inside a loop',
+            'So we only process nodes belonging to the current level, not newly pushed children',
+            'To prevent garbage collection'
+          ],
+          correctIndex: 1,
+          explanation: 'As we pop nodes from the current level, we append their children to the same queue. Capturing `len(queue)` separates levels cleanly.'
+        },
+        problemIds: ['lc-102', 'lc-200', 'lc-207']
+      },
+      {
+        id: 8,
+        level: 'Advance Concurrency',
+        badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        title: 'Goroutines & Channels',
+        subtitle: 'go keyword, buffered channels, select & WaitGroup',
+        funda: `This is Go's superpower! A <strong>Goroutine</strong> is an ultra-lightweight thread managed by Go's runtime (starts at just ~2 KB stack, so you can easily run 100,000+ goroutines!). A <strong>Channel</strong> (<code>chan T</code>) is a typed pipe that lets goroutines safely pass data to each other without manual locking.`,
+        analogy: `Imagine a busy <strong>Mumbai Dabbawala</strong> system: Goroutines are the individual workers running in parallel. An <strong>Unbuffered Channel</strong> is a direct hand-to-hand tiffin handover (the sender waits until the receiver takes it). A <strong>Buffered Channel</strong> (<code>make(chan int, 5)</code>) is a counter table with 5 slots — the sender drops the tiffin and walks away as long as a slot is free! And <code>sync.WaitGroup</code> is the supervisor counting "Sab kaam khatam hua kya?" before closing shop.`,
+        codeTitle: 'goroutines_channels.go',
+        code: `package main
+
+import (
+    "fmt"
+    "sync"
+)
+
+func main() {
+    ch := make(chan string, 2) // Buffered channel
+    var wg sync.WaitGroup
+
+    wg.Add(2)
+    go func() {
+        defer wg.Done()
+        ch <- "Masala Chai Ready"
+    }()
+    go func() {
+        defer wg.Done()
+        ch <- "Samosa Ready"
+    }()
+
+    wg.Wait() // Wait for both goroutines
+    close(ch) // Always close from sender side when done
+
+    for msg := range ch {
+        fmt.Println(msg)
+    }
+}`,
+        takeaways: [
+          'Go mantra: <em>"Do not communicate by sharing memory; instead, share memory by communicating."</em>',
+          'Never close a channel from the receiver side, and never send to a closed channel (causes panic!).',
+          'Use <code>select</code> to wait on multiple channels simultaneously — great for timeouts and cancellation.'
+        ],
+        quiz: {
+          question: 'What happens if a goroutine sends data to an unbuffered channel when no receiver is ready?',
+          options: [
+            'The data is dropped silently',
+            'The sending goroutine blocks until another goroutine receives from the channel',
+            'It throws a compile error'
+          ],
+          correctIndex: 1,
+          explanation: 'Unbuffered channels are synchronous: sender and receiver must meet (rendezvous), otherwise the sender blocks.'
+        },
+        problemIds: ['lc-1114', 'lc-1115']
+      },
+      {
+        id: 9,
+        level: 'Advance Concurrency',
+        badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        title: 'Mutex, Context & Concurrency Patterns',
+        subtitle: 'sync.Mutex, -race, context.WithTimeout & Worker Pool',
+        funda: `When multiple goroutines need to update the same shared variable (like a counter or cache map), use <code>sync.Mutex</code> (or <code>sync.RWMutex</code> for read-heavy workloads). For production microservices, <code>context.Context</code> is mandatory — it carries deadlines and cancellation signals across API calls so stuck goroutines don't leak memory.`,
+        analogy: `<code>sync.Mutex</code> is like a single-occupancy washroom lock: whoever enters calls <code>mu.Lock()</code> and calls <code>defer mu.Unlock()</code> on exit so others wait their turn. And a <strong>Worker Pool</strong> is like having 5 fixed billing counters at D-Mart handling a queue of 1000 customers — controlled concurrency without crashing the server!`,
+        codeTitle: 'worker_pool_context.go',
+        code: `package main
+
+import (
+    "context"
+    "fmt"
+    "sync"
+    "time"
+)
+
+func main() {
+    ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+    defer cancel()
+
+    jobs := make(chan int, 5)
+    var wg sync.WaitGroup
+
+    // Start 2 workers
+    for w := 1; w <= 2; w++ {
+        wg.Add(1)
+        go func(id int) {
+            defer wg.Done()
+            for {
+                select {
+                case <-ctx.Done():
+                    fmt.Printf("Worker %d stopped: %v\\n", id, ctx.Err())
+                    return
+                case job, ok := <-jobs:
+                    if !ok {
+                        return
+                    }
+                    fmt.Printf("Worker %d processed job %d\\n", id, job)
+                }
+            }
+        }(w)
+    }
+
+    for j := 1; j <= 4; j++ {
+        jobs <- j
+    }
+    close(jobs)
+    wg.Wait()
+}`,
+        takeaways: [
+          'Always run <code>go test -race ./...</code> in CI/CD to catch data races before production.',
+          'Never copy a <code>sync.Mutex</code> by value — pass structs containing a Mutex by pointer!',
+          'Always call <code>defer cancel()</code> when creating a <code>context.WithTimeout</code> or <code>WithCancel</code> to avoid memory leaks.'
+        ],
+        quiz: {
+          question: 'Which command flag in Go detects concurrent data races at runtime?',
+          options: [
+            'go test -race',
+            'go run -safe',
+            'go build -mutex'
+          ],
+          correctIndex: 0,
+          explanation: 'The `-race` flag enables Go\'s built-in race detector during testing or execution.'
+        },
+        problemIds: ['lc-1117']
+      },
+      {
+        id: 10,
+        level: 'Advance Production',
+        badgeColor: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+        title: 'Testing, Benchmarks & Production Go',
+        subtitle: 'Table-driven tests, testing.B & clean architecture',
+        funda: `Go has a built-in testing framework — no need to install Jest or JUnit! Name your file <code>math_test.go</code>, write functions starting with <code>TestXxx(t *testing.T)</code>, and run <code>go test ./...</code>. The gold standard in Go is <strong>Table-Driven Tests</strong>, where you put all test cases in a slice of structs and loop over them.`,
+        analogy: `Think of Table-Driven Tests like a school exam answer key sheet: you list 10 inputs and their expected outputs in one clean table, and a single loop grades all 10 cases automatically. Adding a new edge case takes just 1 line!`,
+        codeTitle: 'math_test.go',
+        code: `package main
+
+import "testing"
+
+func Add(a, b int) int { return a + b }
+
+func TestAdd(t *testing.T) {
+    cases := []struct {
+        name string
+        a, b int
+        want int
+    }{
+        {"positive", 2, 3, 5},
+        {"negative", -1, -4, -5},
+        {"zero", 0, 7, 7},
+    }
+
+    for _, tc := range cases {
+        t.Run(tc.name, func(t *testing.T) {
+            if got := Add(tc.a, tc.b); got != tc.want {
+                t.Errorf("Add(%d, %d) = %d; want %d", tc.a, tc.b, got, tc.want)
+            }
+        })
+    }
+}
+
+func BenchmarkAdd(b *testing.B) {
+    for i := 0; i < b.N; i++ {
+        Add(10, 20)
+    }
+}`,
+        takeaways: [
+          'Use <code>t.Run(tc.name, ...)</code> subtests so you know the exact failing test case name.',
+          'Run benchmarks with <code>go test -bench=. -benchmem</code> to measure both speed and memory allocations.',
+          'Use <code>pprof</code> (<code>net/http/pprof</code>) in production services to inspect CPU and goroutine leaks.'
+        ],
+        quiz: {
+          question: 'What must a Go test file name end with for `go test` to recognize it?',
+          options: [
+            '.spec.go',
+            '_test.go',
+            '.test.go'
+          ],
+          correctIndex: 1,
+          explanation: 'Go\'s toolchain only compiles and runs test files ending with `_test.go`.'
+        },
+        problemIds: []
+      }
+    ];
+
+    const PROBLEMS = [
+      {
+        id: 'hr-solve-me-first',
+        platform: 'HackerRank',
+        number: 'Warmup',
+        title: 'Solve Me First',
+        difficulty: 'Easy',
+        category: 'Basics',
+        url: 'https://www.hackerrank.com/challenges/solve-me-first/problem',
+        hint: 'Simple function taking two integers and returning their sum. Great warm-up for Go function syntax and fmt.Scan!',
+        complexity: 'Time: O(1) | Space: O(1)',
+        solution: `package main
+import "fmt"
+
+func solveMeFirst(a uint32, b uint32) uint32 {
+    return a + b
+}
+
+func main() {
+    var a, b uint32
+    fmt.Scanf("%d\\n%d", &a, &b)
+    fmt.Println(solveMeFirst(a, b))
+}`
+      },
+      {
+        id: 'hr-simple-array-sum',
+        platform: 'HackerRank',
+        number: 'Warmup',
+        title: 'Simple Array Sum',
+        difficulty: 'Easy',
+        category: 'Basics',
+        url: 'https://www.hackerrank.com/challenges/simple-array-sum/problem',
+        hint: 'Use a `for _, val := range ar` loop to accumulate the sum into an `int32` variable.',
+        complexity: 'Time: O(n) | Space: O(1)',
+        solution: `func simpleArraySum(ar []int32) int32 {
+    var sum int32 = 0
+    for _, v := range ar {
+        sum += v
+    }
+    return sum
+}`
+      },
+      {
+        id: 'hr-left-rotation',
+        platform: 'HackerRank',
+        number: 'Arrays',
+        title: 'Left Rotation',
+        difficulty: 'Easy',
+        category: 'Arrays & Strings',
+        url: 'https://www.hackerrank.com/challenges/array-left-rotation/problem',
+        hint: 'In Go, slice concatenation makes this 1 line! Normalize `d = d % len(arr)`, then combine `arr[d:]` and `arr[:d]`.',
+        complexity: 'Time: O(n) | Space: O(n)',
+        solution: `func rotateLeft(d int32, arr []int32) []int32 {
+    n := int32(len(arr))
+    d = d % n
+    return append(arr[d:], arr[:d]...)
+}`
+      },
+      {
+        id: 'lc-217',
+        platform: 'LeetCode',
+        number: '#217',
+        title: 'Contains Duplicate',
+        difficulty: 'Easy',
+        category: 'Arrays & Strings',
+        url: 'https://leetcode.com/problems/contains-duplicate/',
+        hint: 'Use a Go map as a HashSet: `seen := make(map[int]struct{})`. Empty struct `struct{}{}` takes 0 bytes of memory!',
+        complexity: 'Time: O(n) | Space: O(n)',
+        solution: `func containsDuplicate(nums []int) bool {
+    seen := make(map[int]struct{}, len(nums))
+    for _, num := range nums {
+        if _, exists := seen[num]; exists {
+            return true
+        }
+        seen[num] = struct{}{}
+    }
+    return false
+}`
+      },
+      {
+        id: 'lc-242',
+        platform: 'LeetCode',
+        number: '#242',
+        title: 'Valid Anagram',
+        difficulty: 'Easy',
+        category: 'Arrays & Strings',
+        url: 'https://leetcode.com/problems/valid-anagram/',
+        hint: 'Since inputs are lowercase English letters, use a fixed `[26]int` array (super fast, stack-allocated!). Increment for `s`, decrement for `t`.',
+        complexity: 'Time: O(n) | Space: O(1)',
+        solution: `func isAnagram(s string, t string) bool {
+    if len(s) != len(t) {
+        return false
+    }
+    var count [26]int
+    for i := 0; i < len(s); i++ {
+        count[s[i]-'a']++
+        count[t[i]-'a']--
+    }
+    for _, c := range count {
+        if c != 0 {
+            return false
+        }
+    }
+    return true
+}`
+      },
+      {
+        id: 'lc-1',
+        platform: 'LeetCode',
+        number: '#1',
+        title: 'Two Sum',
+        difficulty: 'Easy',
+        category: 'Maps & Hashing',
+        url: 'https://leetcode.com/problems/two-sum/',
+        hint: 'Store `value -> index` in a `map[int]int`. For each number, check if `target - num` already exists using the comma-ok idiom.',
+        complexity: 'Time: O(n) | Space: O(n)',
+        solution: `func twoSum(nums []int, target int) []int {
+    seen := make(map[int]int, len(nums))
+    for i, num := range nums {
+        if j, ok := seen[target-num]; ok {
+            return []int{j, i}
+        }
+        seen[num] = i
+    }
+    return nil
+}`
+      },
+      {
+        id: 'lc-49',
+        platform: 'LeetCode',
+        number: '#49',
+        title: 'Group Anagrams',
+        difficulty: 'Medium',
+        category: 'Maps & Hashing',
+        url: 'https://leetcode.com/problems/group-anagrams/',
+        hint: 'Pro Go Trick: Fixed-size arrays `[26]int` are comparable in Go, so you can use `[26]int` directly as a map key without sorting strings!',
+        complexity: 'Time: O(n * k) | Space: O(n * k)',
+        solution: `func groupAnagrams(strs []string) [][]string {
+    groups := make(map[[26]int][]string)
+    for _, s := range strs {
+        var key [26]int
+        for i := 0; i < len(s); i++ {
+            key[s[i]-'a']++
+        }
+        groups[key] = append(groups[key], s)
+    }
+    res := make([][]string, 0, len(groups))
+    for _, g := range groups {
+        res = append(res, g)
+    }
+    return res
+}`
+      },
+      {
+        id: 'lc-380',
+        platform: 'LeetCode',
+        number: '#380',
+        title: 'Insert Delete GetRandom O(1)',
+        difficulty: 'Medium',
+        category: 'Maps & Hashing',
+        url: 'https://leetcode.com/problems/insert-delete-getrandom-o1/',
+        hint: 'Combine a slice `nums []int` (for O(1) random index) with `idxMap map[int]int` (for O(1) lookup). On Remove, swap with last element!',
+        complexity: 'Time: O(1) avg | Space: O(n)',
+        solution: `import "math/rand"
+
+type RandomizedSet struct {
+    nums   []int
+    idxMap map[int]int
+}
+
+func Constructor() RandomizedSet {
+    return RandomizedSet{idxMap: make(map[int]int)}
+}
+
+func (rs *RandomizedSet) Insert(val int) bool {
+    if _, ok := rs.idxMap[val]; ok {
+        return false
+    }
+    rs.idxMap[val] = len(rs.nums)
+    rs.nums = append(rs.nums, val)
+    return true
+}
+
+func (rs *RandomizedSet) Remove(val int) bool {
+    idx, ok := rs.idxMap[val]
+    if !ok {
+        return false
+    }
+    last := rs.nums[len(rs.nums)-1]
+    rs.nums[idx] = last
+    rs.idxMap[last] = idx
+    rs.nums = rs.nums[:len(rs.nums)-1]
+    delete(rs.idxMap, val)
+    return true
+}
+
+func (rs *RandomizedSet) GetRandom() int {
+    return rs.nums[rand.Intn(len(rs.nums))]
+}`
+      },
+      {
+        id: 'lc-20',
+        platform: 'LeetCode',
+        number: '#20',
+        title: 'Valid Parentheses',
+        difficulty: 'Easy',
+        category: 'Stack & Queue',
+        url: 'https://leetcode.com/problems/valid-parentheses/',
+        hint: 'Use a `[]byte` slice as a stack. Push opening brackets; on closing brackets, check if stack top matches.',
+        complexity: 'Time: O(n) | Space: O(n)',
+        solution: `func isValid(s string) bool {
+    pairs := map[byte]byte{')': '(', ']': '[', '}': '{'}
+    stack := make([]byte, 0, len(s))
+    for i := 0; i < len(s); i++ {
+        ch := s[i]
+        if open, isClose := pairs[ch]; isClose {
+            if len(stack) == 0 || stack[len(stack)-1] != open {
+                return false
+            }
+            stack = stack[:len(stack)-1]
+        } else {
+            stack = append(stack, ch)
+        }
+    }
+    return len(stack) == 0
+}`
+      },
+      {
+        id: 'hr-balanced-brackets',
+        platform: 'HackerRank',
+        number: 'Stacks',
+        title: 'Balanced Brackets',
+        difficulty: 'Medium',
+        category: 'Stack & Queue',
+        url: 'https://www.hackerrank.com/challenges/balanced-brackets/problem',
+        hint: 'Same stack logic as Valid Parentheses, but return `"YES"` or `"NO"` strings as required by HackerRank.',
+        complexity: 'Time: O(n) | Space: O(n)',
+        solution: `func isBalanced(s string) string {
+    pairs := map[rune]rune{')': '(', ']': '[', '}': '{'}
+    stack := []rune{}
+    for _, ch := range s {
+        if open, ok := pairs[ch]; ok {
+            if len(stack) == 0 || stack[len(stack)-1] != open {
+                return "NO"
+            }
+            stack = stack[:len(stack)-1]
+        } else {
+            stack = append(stack, ch)
+        }
+    }
+    if len(stack) == 0 {
+        return "YES"
+    }
+    return "NO"
+}`
+      },
+      {
+        id: 'lc-155',
+        platform: 'LeetCode',
+        number: '#155',
+        title: 'Min Stack',
+        difficulty: 'Medium',
+        category: 'Stack & Queue',
+        url: 'https://leetcode.com/problems/min-stack/',
+        hint: 'Store a struct `{val, minSoFar int}` in each stack slot so `GetMin()` is always O(1).',
+        complexity: 'Time: O(1) | Space: O(n)',
+        solution: `type node struct{ val, min int }
+
+type MinStack struct {
+    stack []node
+}
+
+func Constructor() MinStack {
+    return MinStack{}
+}
+
+func (ms *MinStack) Push(val int) {
+    m := val
+    if len(ms.stack) > 0 && ms.stack[len(ms.stack)-1].min < m {
+        m = ms.stack[len(ms.stack)-1].min
+    }
+    ms.stack = append(ms.stack, node{val: val, min: m})
+}
+
+func (ms *MinStack) Pop() {
+    ms.stack = ms.stack[:len(ms.stack)-1]
+}
+
+func (ms *MinStack) Top() int {
+    return ms.stack[len(ms.stack)-1].val
+}
+
+func (ms *MinStack) GetMin() int {
+    return ms.stack[len(ms.stack)-1].min
+}`
+      },
+      {
+        id: 'lc-232',
+        platform: 'LeetCode',
+        number: '#232',
+        title: 'Implement Queue using Stacks',
+        difficulty: 'Easy',
+        category: 'Stack & Queue',
+        url: 'https://leetcode.com/problems/implement-queue-using-stacks/',
+        hint: 'Maintain two slices: `inStack` for Push, and `outStack` for Pop/Peek. Transfer from `inStack` to `outStack` only when `outStack` is empty.',
+        complexity: 'Time: Amortized O(1) | Space: O(n)',
+        solution: `type MyQueue struct {
+    in, out []int
+}
+
+func Constructor() MyQueue { return MyQueue{} }
+
+func (q *MyQueue) Push(x int) {
+    q.in = append(q.in, x)
+}
+
+func (q *MyQueue) shift() {
+    if len(q.out) == 0 {
+        for len(q.in) > 0 {
+            n := len(q.in) - 1
+            q.out = append(q.out, q.in[n])
+            q.in = q.in[:n]
+        }
+    }
+}
+
+func (q *MyQueue) Pop() int {
+    q.shift()
+    n := len(q.out) - 1
+    val := q.out[n]
+    q.out = q.out[:n]
+    return val
+}
+
+func (q *MyQueue) Peek() int {
+    q.shift()
+    return q.out[len(q.out)-1]
+}
+
+func (q *MyQueue) Empty() bool {
+    return len(q.in) == 0 && len(q.out) == 0
+}`
+      },
+      {
+        id: 'lc-206',
+        platform: 'LeetCode',
+        number: '#206',
+        title: 'Reverse Linked List',
+        difficulty: 'Easy',
+        category: 'Linked List',
+        url: 'https://leetcode.com/problems/reverse-linked-list/',
+        hint: 'Keep `var prev *ListNode` (nil initially) and `curr := head`. Flip `curr.Next = prev` step by step!',
+        complexity: 'Time: O(n) | Space: O(1)',
+        solution: `func reverseList(head *ListNode) *ListNode {
+    var prev *ListNode
+    curr := head
+    for curr != nil {
+        next := curr.Next
+        curr.Next = prev
+        prev = curr
+        curr = next
+    }
+    return prev
+}`
+      },
+      {
+        id: 'lc-21',
+        platform: 'LeetCode',
+        number: '#21',
+        title: 'Merge Two Sorted Lists',
+        difficulty: 'Easy',
+        category: 'Linked List',
+        url: 'https://leetcode.com/problems/merge-two-sorted-lists/',
+        hint: 'Create a `dummy := &ListNode{}` and attach smaller nodes to `tail.Next`. Finally attach whichever list is non-nil!',
+        complexity: 'Time: O(n + m) | Space: O(1)',
+        solution: `func mergeTwoLists(l1 *ListNode, l2 *ListNode) *ListNode {
+    dummy := &ListNode{}
+    tail := dummy
+    for l1 != nil && l2 != nil {
+        if l1.Val < l2.Val {
+            tail.Next = l1
+            l1 = l1.Next
+        } else {
+            tail.Next = l2
+            l2 = l2.Next
+        }
+        tail = tail.Next
+    }
+    if l1 != nil {
+        tail.Next = l1
+    } else {
+        tail.Next = l2
+    }
+    return dummy.Next
+}`
+      },
+      {
+        id: 'lc-146',
+        platform: 'LeetCode',
+        number: '#146',
+        title: 'LRU Cache',
+        difficulty: 'Medium',
+        category: 'Linked List',
+        url: 'https://leetcode.com/problems/lru-cache/',
+        hint: 'Use Go\'s built-in `container/list` (doubly linked list) + `map[int]*list.Element`! Super clean in interviews.',
+        complexity: 'Time: O(1) | Space: O(capacity)',
+        solution: `import "container/list"
+
+type entry struct{ key, val int }
+
+type LRUCache struct {
+    cap   int
+    cache map[int]*list.Element
+    ll    *list.List
+}
+
+func Constructor(capacity int) LRUCache {
+    return LRUCache{
+        cap:   capacity,
+        cache: make(map[int]*list.Element),
+        ll:    list.New(),
+    }
+}
+
+func (c *LRUCache) Get(key int) int {
+    if el, ok := c.cache[key]; ok {
+        c.ll.MoveToFront(el)
+        return el.Value.(entry).val
+    }
+    return -1
+}
+
+func (c *LRUCache) Put(key int, value int) {
+    if el, ok := c.cache[key]; ok {
+        c.ll.MoveToFront(el)
+        el.Value = entry{key, value}
+        return
+    }
+    if c.ll.Len() == c.cap {
+        oldest := c.ll.Back()
+        delete(c.cache, oldest.Value.(entry).key)
+        c.ll.Remove(oldest)
+    }
+    c.cache[key] = c.ll.PushFront(entry{key, value})
+}`
+      },
+      {
+        id: 'lc-102',
+        platform: 'LeetCode',
+        number: '#102',
+        title: 'Binary Tree Level Order Traversal',
+        difficulty: 'Medium',
+        category: 'Trees & Graphs',
+        url: 'https://leetcode.com/problems/binary-tree-level-order-traversal/',
+        hint: 'Classic BFS with a slice queue `[]*TreeNode`. Snapshot `size := len(q)` at the start of every level.',
+        complexity: 'Time: O(n) | Space: O(n)',
+        solution: `func levelOrder(root *TreeNode) [][]int {
+    if root == nil {
+        return nil
+    }
+    var res [][]int
+    q := []*TreeNode{root}
+    for len(q) > 0 {
+        size := len(q)
+        level := make([]int, 0, size)
+        for i := 0; i < size; i++ {
+            node := q[0]
+            q = q[1:]
+            level = append(level, node.Val)
+            if node.Left != nil { q = append(q, node.Left) }
+            if node.Right != nil { q = append(q, node.Right) }
+        }
+        res = append(res, level)
+    }
+    return res
+}`
+      },
+      {
+        id: 'lc-200',
+        platform: 'LeetCode',
+        number: '#200',
+        title: 'Number of Islands',
+        difficulty: 'Medium',
+        category: 'Trees & Graphs',
+        url: 'https://leetcode.com/problems/number-of-islands/',
+        hint: 'Whenever you see `\'1\'`, increment `islands++` and run a recursive DFS closure to sink all connected `\'1\'`s into `\'0\'`s.',
+        complexity: 'Time: O(m*n) | Space: O(m*n)',
+        solution: `func numIslands(grid [][]byte) int {
+    rows, cols := len(grid), len(grid[0])
+    var dfs func(r, c int)
+    dfs = func(r, c int) {
+        if r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] == '0' {
+            return
+        }
+        grid[r][c] = '0'
+        dfs(r+1, c); dfs(r-1, c); dfs(r, c+1); dfs(r, c-1)
+    }
+    count := 0
+    for r := 0; r < rows; r++ {
+        for c := 0; c < cols; c++ {
+            if grid[r][c] == '1' {
+                count++
+                dfs(r, c)
+            }
+        }
+    }
+    return count
+}`
+      },
+      {
+        id: 'lc-207',
+        platform: 'LeetCode',
+        number: '#207',
+        title: 'Course Schedule',
+        difficulty: 'Medium',
+        category: 'Trees & Graphs',
+        url: 'https://leetcode.com/problems/course-schedule/',
+        hint: 'Topological Sort (Kahn\'s Algorithm): build `adj` list and `indegree` slice. Push 0-indegree courses into a queue and count how many you finish!',
+        complexity: 'Time: O(V + E) | Space: O(V + E)',
+        solution: `func canFinish(numCourses int, prerequisites [][]int) bool {
+    adj := make([][]int, numCourses)
+    indegree := make([]int, numCourses)
+    for _, p := range prerequisites {
+        course, pre := p[0], p[1]
+        adj[pre] = append(adj[pre], course)
+        indegree[course]++
+    }
+    var q []int
+    for i, deg := range indegree {
+        if deg == 0 { q = append(q, i) }
+    }
+    completed := 0
+    for len(q) > 0 {
+        curr := q[0]; q = q[1:]
+        completed++
+        for _, next := range adj[curr] {
+            indegree[next]--
+            if indegree[next] == 0 { q = append(q, next) }
+        }
+    }
+    return completed == numCourses
+}`
+      },
+      {
+        id: 'lc-1114',
+        platform: 'LeetCode',
+        number: '#1114',
+        title: 'Print in Order',
+        difficulty: 'Easy',
+        category: 'Concurrency',
+        url: 'https://leetcode.com/problems/print-in-order/',
+        hint: 'Use two signaling channels `done1 := make(chan struct{})` and `done2 := make(chan struct{})`. Closing a channel unblocks all receivers!',
+        complexity: 'Time: O(1) | Space: O(1)',
+        solution: `// Idiomatic Go Channel solution for Print in Order
+type Foo struct {
+    doneFirst  chan struct{}
+    doneSecond chan struct{}
+}
+
+func NewFoo() *Foo {
+    return &Foo{
+        doneFirst:  make(chan struct{}),
+        doneSecond: make(chan struct{}),
+    }
+}
+
+func (f *Foo) First(printFirst func()) {
+    printFirst()
+    close(f.doneFirst) // Signal Second()
+}
+
+func (f *Foo) Second(printSecond func()) {
+    <-f.doneFirst // Wait for First()
+    printSecond()
+    close(f.doneSecond) // Signal Third()
+}
+
+func (f *Foo) Third(printThird func()) {
+    <-f.doneSecond // Wait for Second()
+    printThird()
+}`
+      },
+      {
+        id: 'lc-1115',
+        platform: 'LeetCode',
+        number: '#1115',
+        title: 'Print FooBar Alternately',
+        difficulty: 'Medium',
+        category: 'Concurrency',
+        url: 'https://leetcode.com/problems/print-foobar-alternately/',
+        hint: 'Ping-pong between two channels `fooCh` and `barCh`! Start by sending a signal to `fooCh`.',
+        complexity: 'Time: O(n) | Space: O(1)',
+        solution: `type FooBar struct {
+    n     int
+    fooCh chan struct{}
+    barCh chan struct{}
+}
+
+func NewFooBar(n int) *FooBar {
+    fb := &FooBar{
+        n:     n,
+        fooCh: make(chan struct{}, 1),
+        barCh: make(chan struct{}, 1),
+    }
+    fb.fooCh <- struct{}{} // Kick off with Foo
+    return fb
+}
+
+func (fb *FooBar) Foo(printFoo func()) {
+    for i := 0; i < fb.n; i++ {
+        <-fb.fooCh
+        printFoo()
+        fb.barCh <- struct{}{}
+    }
+}
+
+func (fb *FooBar) Bar(printBar func()) {
+    for i := 0; i < fb.n; i++ {
+        <-fb.barCh
+        printBar()
+        fb.fooCh <- struct{}{}
+    }
+}`
+      },
+      {
+        id: 'lc-1117',
+        platform: 'LeetCode',
+        number: '#1117',
+        title: 'Building H2O',
+        difficulty: 'Medium',
+        category: 'Concurrency',
+        url: 'https://leetcode.com/problems/building-h2o/',
+        hint: 'Use a buffered channel `hSem` of capacity 2 for Hydrogen and `oSem` of capacity 1 for Oxygen, plus a barrier/reset mechanism after 2 H + 1 O.',
+        complexity: 'Time: O(n) | Space: O(1)',
+        solution: `import "sync"
+
+type H2O struct {
+    hCh  chan struct{}
+    oCh  chan struct{}
+    mu   sync.Mutex
+    hCnt int
+}
+
+func NewH2O() *H2O {
+    h := &H2O{
+        hCh: make(chan struct{}, 2),
+        oCh: make(chan struct{}, 1),
+    }
+    h.hCh <- struct{}{}
+    h.hCh <- struct{}{}
+    return h
+}
+
+func (h *H2O) Hydrogen(releaseHydrogen func()) {
+    <-h.hCh
+    releaseHydrogen()
+    h.mu.Lock()
+    h.hCnt++
+    if h.hCnt == 2 {
+        h.oCh <- struct{}{}
+    }
+    h.mu.Unlock()
+}
+
+func (h *H2O) Oxygen(releaseOxygen func()) {
+    <-h.oCh
+    releaseOxygen()
+    h.mu.Lock()
+    h.hCnt = 0
+    h.hCh <- struct{}{}
+    h.hCh <- struct{}{}
+    h.mu.Unlock()
+}`
+      }
+    ];
+
+    const CHEATSHEET = [
+      {
+        title: '1. Variable & Zero Values',
+        tag: 'Basics',
+        items: [
+          '<code>x := 10</code> → Short declaration (inside functions only)',
+          '<code>var x int</code> → Zero value is <code>0</code>',
+          '<code>var s string</code> → Zero value is <code>""</code>',
+          '<code>var p *int</code> / <code>slice</code> / <code>map</code> → Zero value is <code>nil</code>'
+        ]
+      },
+      {
+        title: '2. Slice & Map Survival Kit',
+        tag: 'Data Structures',
+        items: [
+          'Pre-allocate slice: <code>s := make([]int, 0, n)</code>',
+          'Pop stack: <code>top := s[len(s)-1]; s = s[:len(s)-1]</code>',
+          'Dequeue: <code>front := q[0]; q = q[1:]</code>',
+          'Safe map check: <code>if v, ok := m[k]; ok { ... }</code>'
+        ]
+      },
+      {
+        title: '3. Mutex vs Channel (Interview Classic!)',
+        tag: 'Concurrency',
+        items: [
+          'Use <strong>Channels</strong> when passing ownership of data, signaling events, or building Worker Pools.',
+          'Use <strong>sync.Mutex</strong> when protecting shared state (like a counter, cache, or struct fields).',
+          'Use <strong>sync.WaitGroup</strong> when waiting for a group of goroutines to finish.',
+          'Always test with <code>go test -race ./...</code>'
+        ]
+      },
+      {
+        title: '4. Top 4 Go Interview Traps',
+        tag: 'Gotchas',
+        items: [
+          'Writing to a <code>nil</code> map panics — always <code>make(map[K]V)</code> first.',
+          'Sending to a closed channel panics — only the sender should <code>close(ch)</code>.',
+          'Never copy a <code>sync.Mutex</code> — pass by pointer <code>*MyStruct</code>.',
+          'Strings are immutable — use <code>strings.Builder</code> inside loops.'
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. STATE MANAGEMENT (with safe localStorage)
+    // ==========================================
+    let state = {
+      activeView: 'learn',
+      activeModuleId: 1,
+      completedModules: [],
+      solvedProblems: [],
+      quizAnswers: {},
+      darkMode: false,
+      filter: { search: '', platform: 'All', difficulty: 'All', category: 'All' }
+    };
+
+    // ==========================================
+    // 3. UTILITIES
+    // ==========================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2200);
+    }
+
+    function copyText(text, label = 'Code copied!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+    }
+
+    // ==========================================
+    // 4. RENDERING
+    // ==========================================
+    function updateProgressUI() {
+      const totalItems = MODULES.length + PROBLEMS.length;
+      const doneItems = state.completedModules.length + state.solvedProblems.length;
+      const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      document.getElementById('header-progress-text').textContent = `${pct}%`;
+      document.getElementById('sidebar-progress-label').textContent = `${state.completedModules.length}/${MODULES.length} Topics`;
+      document.getElementById('sidebar-progress-bar').style.width = `${Math.round((state.completedModules.length / MODULES.length) * 100)}%`;
+      document.getElementById('sidebar-problems-label').textContent = `${state.solvedProblems.length}/${PROBLEMS.length} Problems Solved`;
+      document.getElementById('bank-solved-count').textContent = `${state.solvedProblems.length} / ${PROBLEMS.length}`;
+    }
+
+    function renderNavTabs() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.view === state.activeView;
+        btn.className = `nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+          isActive
+            ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-xs'
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+      document.getElementById('view-learn').classList.toggle('hidden', state.activeView !== 'learn');
+      document.getElementById('view-problems').classList.toggle('hidden', state.activeView !== 'problems');
+      document.getElementById('view-cheatsheet').classList.toggle('hidden', state.activeView !== 'cheatsheet');
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('module-list');
+      container.innerHTML = MODULES.map(m => {
+        const isActive = m.id === state.activeModuleId;
+        const isDone = state.completedModules.includes(m.id);
+        return `
+          <button type="button" data-module-id="${m.id}" class="module-nav-btn w-full text-left px-3 py-2.5 rounded-xl transition-all flex items-start gap-2.5 ${
+            isActive
+              ? 'bg-cyan-50 dark:bg-cyan-950/50 border border-cyan-200 dark:border-cyan-800 text-cyan-900 dark:text-cyan-100'
+              : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300 border border-transparent'
+          }">
+            <span class="mt-0.5 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+              isDone
+                ? 'bg-emerald-500 text-white'
+                : isActive
+                  ? 'bg-cyan-600 text-white'
+                  : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+            }">
+              ${isDone ? '✓' : m.id}
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold truncate">${m.title}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${m.level}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderProblemCard(p) {
+      const isSolved = state.solvedProblems.includes(p.id);
+      const diffColor = p.difficulty === 'Easy'
+        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+        : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+      const platColor = p.platform === 'LeetCode'
+        ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300'
+        : 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300';
+
+      return `
+        <div class="rounded-2xl border ${isSolved ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} p-4 sm:p-5 transition-all">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${platColor}">${p.platform} ${p.number}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${diffColor}">${p.difficulty}</span>
+                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${p.category}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${p.title}</h3>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <span>Solve</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+              <button type="button" data-solve-id="${p.id}" class="solve-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                isSolved
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }">
+                <i data-lucide="${isSolved ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                <span>${isSolved ? 'Solved' : 'Mark Solved'}</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <span class="font-semibold text-cyan-700 dark:text-cyan-400">Desi Hint:</span> ${p.hint}
+          </p>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${p.complexity}</span>
+            <button type="button" data-toggle-sol="${p.id}" class="toggle-sol-btn text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1">
+              <i data-lucide="code" class="w-3.5 h-3.5"></i>
+              <span>View Go Solution</span>
+            </button>
+          </div>
+
+          <div id="sol-box-${p.id}" class="hidden mt-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800 overflow-hidden">
+            <div class="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-xs text-slate-400">
+              <span class="font-mono">solution.go</span>
+              <button type="button" data-copy-prob="${p.id}" class="copy-prob-btn hover:text-white flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre class="p-3.5 text-xs leading-relaxed overflow-x-auto code-scroll"><code>${escapeHtml(p.solution)}</code></pre>
+          </div>
+        </div>
+      `;
+    }
+
+    const extraPractice = ["\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Hello, Go\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/hello-go/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Start program\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Call main\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Print welcome\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Build a study queue\u003c/p>\u003cp>Given a slice of three lesson names, print each name on its own line in the original order.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[&quot;Variables&quot;, &quot;Loops&quot;, &quot;Maps&quot;]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>Variables → Loops → Maps\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use range over a []string and call fmt.Println inside the loop.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/welcome/1\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Variables and types\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/variables-and-types/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Declare values\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Multiply price by quantity\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Print total\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Represent a bill\u003c/p>\u003cp>Store an item name, its price in paise, and its quantity. Calculate the total in paise. Use integer arithmetic.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Poha, 2500, 3\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>7500 paise\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use string for the name and int for the amount and quantity.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/basics/11\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Conditions\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/conditions/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Read marks\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Check marks ≥ 40\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Choose pass or retry\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Filter passing marks\u003c/p>\u003cp>Build a new slice with marks of 40 or more, preserving the order.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[39, 40, 75, 10]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>[40, 75]\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use an if condition inside a range loop and append passing marks.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/flowcontrol/5\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Loops\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/loops/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Start total at zero\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Add each bill\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Print final total\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Build prefix totals\u003c/p>\u003cp>Return the running total after each amount, including negative values.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[100, -20, 50]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>[100, 80, 130]\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Maintain a total inside a for loop and append after every addition.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/flowcontrol/1\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Functions\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/functions/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Pass distance\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Calculate fare\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Return total\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Find the maximum\u003c/p>\u003cp>Write maxScore(scores []int) (int, bool). Return false for empty input.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[-8, -2, -5]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>-2, true\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>For non-empty input, initialise the maximum from the first element.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/basics/4\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Arrays and slices\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/arrays-and-slices/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Create two stops\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Append new stop\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Use returned slice\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Move zeros to the end\u003c/p>\u003cp>Move zero values to the end of a slice in place. Preserve the order of all other values.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[0, 4, 0, 2]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>[4, 2, 0, 0]\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use a write index to copy non-zero values forward, then fill the remaining slots with zeros.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/blog/slices-intro\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Strings and runes\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/strings-and-runes/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Read UTF-8 bytes\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Decode rune\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Count code points\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Count Unicode code points\u003c/p>\u003cp>Count occurrences of each rune in a string. Print the counts in first-seen order if you print them individually.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>&quot;अआअ&quot;\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>अ: 2, आ: 1\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Range over the string and use map[rune]int. Keep a separate slice for first-seen order.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/blog/strings\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Maps\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/maps/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Read key\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Check exists flag\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Use price when present\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Find a pair with a target sum\u003c/p>\u003cp>Return two different indices whose values add to the target. Return no match if there is no pair.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[2, 7, 11, 15], target 9\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>indices 0 and 1\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Check for target minus the current value in a map before storing the current index.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/blog/maps\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Structs and methods\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/structs-and-methods/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Build item\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Call Total\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Multiply fields\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Group purchases by buyer\u003c/p>\u003cp>Given Purchase structs with Buyer and Amount fields, return the total amount for each buyer.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Author A 25, Author B 40, Author A 15\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>Author A: 40, Author B: 40\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use the Buyer field as the map key and add the Amount field.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/moretypes/2\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Pointers\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/pointers/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Take address of seats\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Pass pointer\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Update original seats\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Reverse a linked list\u003c/p>\u003cp>Reverse a singly linked list by updating Next pointers and return the new head.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>1 → 2 → 3\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>3 → 2 → 1\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Save the next node before redirecting the current node’s Next pointer.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/moretypes/1\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Interfaces\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/interfaces/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Pass a delivery value\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Call Send through interface\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Get delivery message\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Swap queue implementations\u003c/p>\u003cp>Define a WorkQueue interface with Push and Pop. Write a function that drains any implementation and returns its items.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Push &quot;idli&quot;, then &quot;poha&quot;\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>[&quot;idli&quot;, &quot;poha&quot;]\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use Pop() (string, bool) so an empty string can still be a valid item.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/methods/9\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Errors and defer\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/errors-and-defer/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Validate quantity\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Return and handle error\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Run deferred message\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Pop safely from a stack\u003c/p>\u003cp>Write Pop() (int, error) for a slice-backed stack. Return an error when it is empty.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Stack [4, 9], then three pops\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>9, 4, then an error\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Check the length before accessing the last element. Use defer for call-site cleanup if a resource needs it.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/blog/error-handling-and-go\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Generics\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/generics/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Pass two values of one type\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Compare under constraint\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Return larger value\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Build a generic stack\u003c/p>\u003cp>Create Stack[T any] with Push and Pop. Show it with integers and strings.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Push &quot;Pune&quot;, then &quot;Mumbai&quot;; pop once\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>&quot;Mumbai&quot;\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Store a []T. Use var zero T to return the zero value when empty.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/doc/tutorial/generics\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Stacks\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/stacks/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Push changes\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Read the top item\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Remove it\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Validate brackets\u003c/p>\u003cp>Use a stack to check whether (), [] and {} close in the right order.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>&quot;{[()]}&quot; and &quot;([)]&quot;\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>true and false\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Push opening brackets. On a closing bracket, compare against the top and reject an empty stack.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/blog/slices-intro\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Queues\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/queues/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Join queue\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Serve front item\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Advance to next\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Implement a circular queue\u003c/p>\u003cp>Build a fixed-capacity FIFO with Enqueue and Dequeue. Signal full and empty states.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Capacity 2; enqueue 1 and 2; dequeue; enqueue 3\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>First dequeue returns 1; remaining items are 2 and 3\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Track head and size. Compute the write index using (head + size) % capacity.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://pkg.go.dev/container/ring\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Linked lists\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/linked-lists/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Start at head\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Read current song\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Follow Next\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Detect a linked-list cycle\u003c/p>\u003cp>Return true if repeatedly following Next brings you back to an earlier node.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>1 → 2 → 3 → 2\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>true\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Move one pointer one step at a time and another two steps. Handle nil before stepping.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://pkg.go.dev/container/list\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Binary trees\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/binary-trees/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Visit left subtree\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Print current key\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Visit right subtree\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Find the height of a tree\u003c/p>\u003cp>Count the number of nodes on the longest path from the root to a leaf. Define the empty tree’s height as zero.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Root 20 with children 10 and 30\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>2\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Return 1 plus the greater height of the two child subtrees.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/flowcontrol/4\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Graphs and BFS\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/graphs-and-bfs/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Enqueue starting node\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Visit each unvisited neighbour\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Repeat until queue is empty\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Find minimum hops\u003c/p>\u003cp>Return the fewest edges from a source to a destination in an unweighted graph, or -1 if unreachable.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>A → B, A → C, B → D; A to D\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>2\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Record distance when a neighbour is first enqueued. The first visit gives the shortest distance.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/blog/maps\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Goroutines and channels\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/goroutines-and-channels/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Start worker goroutine\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Send total on channel\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Receive and print total\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Sum two halves concurrently\u003c/p>\u003cp>Split a slice into two halves. Sum each half in a goroutine and return the combined result.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[2, 4, 6, 8, 10]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>30\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Receive exactly two results. Handle empty and one-item slices without special cases.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/concurrency/2\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Buffered channels and select\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/buffered-channels-and-select/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Fill buffer\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Try channel send\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Run default if full\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Build a bounded event queue\u003c/p>\u003cp>Implement TryEnqueue for a buffered channel. Return false immediately when the channel is full.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Capacity 1; enqueue 7, then 8; receive once\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>true, false, then 7\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use select with a send case and default. Keep ownership of channel closing with the producer.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/tour/concurrency/6\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">WaitGroup and mutex\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/waitgroup-and-mutex/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Start workers\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Lock during each update\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Wait and read total\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Count words across workers\u003c/p>\u003cp>Run one goroutine per input line and combine word counts in a shared map.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[&quot;go sql&quot;, &quot;go test&quot;]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>go: 2, sql: 1, test: 1\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Guard each map update with a mutex. Wait before reading the final map.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://pkg.go.dev/sync\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Context and cancellation\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/context-and-cancellation/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Start worker\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Cancel request\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Worker exits and caller waits\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Cancel a blocked producer\u003c/p>\u003cp>Stream a slice of IDs through an unbuffered channel. After reading the first ID, cancel and verify that the producer exits.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>IDs [10, 20, 30], cancel after reading 10\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>10, then producer exit\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Select between sending and ctx.Done. Close a done channel when the goroutine returns.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://pkg.go.dev/context\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Bounded worker pools\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/bounded-worker-pools/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Send jobs\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Workers take jobs concurrently\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Wait and close results\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Run a bounded batch\u003c/p>\u003cp>Use three workers to square a list of integers and return results in input order.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[3, 1, 2, 0]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>[9, 1, 4, 0]\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Send each job’s index with its value. Collect results into a pre-sized slice by index.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/blog/pipelines\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Race detection\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/race-detection/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Start two requests\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Lock when checking stock\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Wait and read remaining stock\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Test concurrent seat bookings\u003c/p>\u003cp>Start 20 goroutines against 10 seats and report successful bookings. Run with go run -race on a supported setup.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>10 seats, 20 attempts\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>10 successes, 0 seats remaining\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Keep the check and decrement inside one mutex block. Count successes under the same lock or via a results channel.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/doc/articles/race_detector\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003c/section>","\u003csection class=\"rounded-2xl border border-slate-300 dark:border-slate-700 p-5 space-y-4\">\u003ch2 class=\"text-lg font-bold\">Diagrams, coding questions and Go docs\u003c/h2>\u003carticle class=\"lesson-practice\" data-illustrated-practice>\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">JSON\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/json/\">Open full lesson\u003c/a>\u003c/div>\u003cimg class=\"practice-art\" src=\"/learning-illustration.jpg\" width=\"760\" height=\"507\" loading=\"lazy\" alt=\"A cartoon robot moves data between workstations\">\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Create Go struct\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Marshal to JSON\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Print JSON body\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Decode and aggregate JSON\u003c/p>\u003cp>Decode an array of order records and sum quantities by item. Return an error for invalid JSON.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>[{&quot;item&quot;:&quot;idli&quot;,&quot;qty&quot;:2},{&quot;item&quot;:&quot;idli&quot;,&quot;qty&quot;:3}]\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>idli: 5\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Unmarshal into a slice of structs, then aggregate into map[string]int.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://pkg.go.dev/encoding/json\">Official Go reference\u003c/a>\u003c/div>\u003csection class=\"lesson-console\" data-lesson-console=\"json\">\u003c/section>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">HTTP handlers\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/http-handlers/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Send GET /health\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Route to handler\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Return HTTP 200 and body\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Return the latest requests\u003c/p>\u003cp>Keep the three most recent request IDs in memory and return them from a test handler.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>IDs 1, 2, 3, 4\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>[2, 3, 4]\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use a fixed-capacity FIFO or ring buffer. Guard shared state if handlers run concurrently.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://pkg.go.dev/net/http/httptest\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">SQL transactions\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/sql-transactions/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Begin transaction\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Debit and credit through tx\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Commit together or roll back\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Validate a batch of transfers\u003c/p>\u003cp>Group transfer requests by source account and compare each total debit with the balance. Reject non-positive amounts. Treat this in-memory check as practice and use an atomic check in the real transaction.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Balance A: 100; two outgoing transfers from A of 60 and 50\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>Reject A, requested debit 110\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Add each positive amount to a map keyed by source. Test a missing account separately.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://go.dev/doc/database/execute-transactions\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\">\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Table-driven tests\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/table-driven-tests/\">Open full lesson\u003c/a>\u003c/div>\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">List test cases\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Run each named case\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Compare actual and expected\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Test a queue\u003c/p>\u003cp>Write table-driven tests for a FIFO queue covering an empty pop, item order and reuse after draining.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Push [1, 2], pop twice, push 3\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>1, 2, then 3\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Create a fresh queue inside each t.Run. Compare the result value and the success flag.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://pkg.go.dev/testing\">Official Go reference\u003c/a>\u003c/div>\u003c/article>\u003carticle class=\"lesson-practice\" data-illustrated-practice>\u003cdiv class=\"practice-title\">\u003ch3 class=\"font-bold\">Build an API endpoint\u003c/h3>\u003ca class=\"lesson-primary\" href=\"/learn/build-an-api-endpoint/\">Open full lesson\u003c/a>\u003c/div>\u003cimg class=\"practice-art\" src=\"/learning-illustration.jpg\" width=\"760\" height=\"507\" loading=\"lazy\" alt=\"A cartoon robot moves data between workstations\">\u003col aria-label=\"How it works\" class=\"learning-flow\">\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Read book ID\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Look up book\u003c/li>\u003cli class=\"rounded bg-cyan-100 dark:bg-cyan-950 px-3 py-2\">Return JSON or HTTP 404\u003c/li>\u003c/ol>\u003cp class=\"font-semibold\">Index books by author\u003c/p>\u003cp>Build a map from author to books and expose an endpoint that returns matching titles as JSON. Keep insertion order within each author.\u003c/p>\u003cdl>\u003cdt class=\"font-semibold\">Sample input\u003c/dt>\u003cdd>Author A: [Go Basics, Go Tests]; query Author A\u003c/dd>\u003cdt class=\"font-semibold mt-2\">Expected result\u003c/dt>\u003cdd>[&quot;Go Basics&quot;,&quot;Go Tests&quot;]\u003c/dd>\u003c/dl>\u003cdetails>\u003csummary class=\"cursor-pointer\">Show hint\u003c/summary>\u003cp>Use map[string][]string. Return an empty JSON array for an unknown author.\u003c/p>\u003c/details>\u003cdiv class=\"flex flex-wrap gap-4\">\u003ca class=\"underline\" href=\"https://pkg.go.dev/net/http\">Official Go reference\u003c/a>\u003c/div>\u003csection class=\"lesson-console\" data-lesson-console=\"books\">\u003c/section>\u003c/article>\u003c/section>"];
+    const fullLessonLinks = ["\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/hello-go/\">Hello, Go\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/variables-and-types/\">Variables and types\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/conditions/\">Conditions\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/loops/\">Loops\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/functions/\">Functions\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/arrays-and-slices/\">Arrays and slices\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/strings-and-runes/\">Strings and runes\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/maps/\">Maps\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/structs-and-methods/\">Structs and methods\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/pointers/\">Pointers\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/interfaces/\">Interfaces\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/errors-and-defer/\">Errors and defer\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/generics/\">Generics\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/stacks/\">Stacks\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/queues/\">Queues\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/linked-lists/\">Linked lists\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/binary-trees/\">Binary trees\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/graphs-and-bfs/\">Graphs and BFS\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/goroutines-and-channels/\">Goroutines and channels\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/buffered-channels-and-select/\">Buffered channels and select\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/waitgroup-and-mutex/\">WaitGroup and mutex\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/context-and-cancellation/\">Context and cancellation\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/bounded-worker-pools/\">Bounded worker pools\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/race-detection/\">Race detection\u003c/a>\u003c/div>\u003c/div>","\u003cdiv class=\"module-lesson-links\">\u003cstrong>Full lessons in this module\u003c/strong>\u003cdiv>\u003ca class=\"lesson-secondary\" href=\"/learn/json/\">JSON\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/http-handlers/\">HTTP handlers\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/sql-transactions/\">SQL transactions\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/table-driven-tests/\">Table-driven tests\u003c/a>\u003ca class=\"lesson-secondary\" href=\"/learn/build-an-api-endpoint/\">Build an API endpoint\u003c/a>\u003c/div>\u003c/div>"];
+    function renderActiveModule() {
+      const m = MODULES.find(mod => mod.id === state.activeModuleId) || MODULES[0];
+      const isDone = state.completedModules.includes(m.id);
+      const selectedQuiz = state.quizAnswers[m.id];
+      const moduleProblems = PROBLEMS.filter(p => m.problemIds.includes(p.id));
+
+      const main = document.getElementById('module-content');
+      main.innerHTML = `
+        <!-- Module Header -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${m.badgeColor}">${m.level}</span>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Module ${m.id} of ${MODULES.length}</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">${m.title}</h1>
+              <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">${m.subtitle}</p>
+            </div>
+            <button id="toggle-module-complete" type="button" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+              isDone
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'bg-cyan-600 text-white hover:bg-cyan-700'
+            }">
+              <i data-lucide="${isDone ? 'check-circle-2' : 'circle-check'}" class="w-4 h-4"></i>
+              <span>${isDone ? 'Completed' : 'Mark Complete'}</span>
+            </button>
+          </div>
+
+          ${fullLessonLinks[m.id - 1]}
+          <!-- Simple Indian English Explanation -->
+          <div class="mt-6 space-y-4">
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
+              <div class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white mb-1.5">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                <span>Simple Funda</span>
+              </div>
+              <p class="text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed">${m.funda}</p>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-xl bg-cyan-50/70 dark:bg-cyan-950/30 border border-cyan-200/70 dark:border-cyan-900/50">
+              <div class="flex items-center gap-2 text-sm font-bold text-cyan-900 dark:text-cyan-200 mb-1.5">
+                <i data-lucide="coffee" class="w-4 h-4 text-cyan-600 dark:text-cyan-400"></i>
+                <span>Desi Analogy (Easy to Remember)</span>
+              </div>
+              <p class="text-sm sm:text-[15px] text-cyan-950 dark:text-cyan-100/90 leading-relaxed">${m.analogy}</p>
+            </div>
+          </div>
+
+          <!-- Code Example -->
+          <div class="mt-6 rounded-2xl bg-slate-950 text-slate-100 border border-slate-800 overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+              <div class="flex items-center gap-2 text-xs text-slate-400 font-mono">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="ml-1">${m.codeTitle}</span>
+              </div>
+              <button id="copy-module-code" type="button" class="text-xs font-medium text-slate-300 hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-slate-800 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Go Code</span>
+              </button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm leading-relaxed overflow-x-auto code-scroll"><code>${escapeHtml(m.code)}</code></pre>
+          </div>
+
+          <!-- Key Takeaways -->
+          <div class="mt-6">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Interview Traps &amp; Key Points</h2>
+            <ul class="space-y-2">
+              ${m.takeaways.map(t => `
+                <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                  <i data-lucide="arrow-right-circle" class="w-4 h-4 text-cyan-500 shrink-0 mt-0.5"></i>
+                  <span>${t}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </section>
+
+        ${extraPractice[m.id - 1]}
+        <!-- Quick Concept Check Quiz -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+          <div class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white mb-2">
+            <i data-lucide="help-circle" class="w-4 h-4 text-cyan-500"></i>
+            <span>Quick Concept Check</span>
+          </div>
+          <p class="text-sm font-medium text-slate-800 dark:text-slate-200 mb-3">${m.quiz.question}</p>
+          <div class="space-y-2">
+            ${m.quiz.options.map((opt, idx) => {
+              const isSelected = selectedQuiz === idx;
+              const isCorrect = idx === m.quiz.correctIndex;
+              let cls = 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+              if (selectedQuiz !== undefined) {
+                if (isCorrect) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200';
+                else if (isSelected) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
+              }
+              return `
+                <button type="button" data-quiz-opt="${idx}" class="quiz-opt-btn w-full text-left px-4 py-2.5 rounded-xl border text-sm transition-all ${cls}">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${selectedQuiz !== undefined ? `
+            <p class="mt-3 text-xs sm:text-sm font-medium ${selectedQuiz === m.quiz.correctIndex ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+              ${selectedQuiz === m.quiz.correctIndex ? 'Bilkul Sahi! ' : 'Not quite! '}${m.quiz.explanation}
+            </p>
+          ` : ''}
+        </section>
+
+        <!-- Practice Problems for This Topic -->
+        ${moduleProblems.length > 0 ? `
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="terminal" class="w-5 h-5 text-cyan-500"></i>
+                <span>Practice Problems (LeetCode &amp; HackerRank)</span>
+              </h2>
+              <button type="button" id="jump-all-problems" class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline">View All ${PROBLEMS.length} Problems →</button>
+            </div>
+            <div class="space-y-4">
+              ${moduleProblems.map(renderProblemCard).join('')}
+            </div>
+          </section>
+        ` : ''}
+
+        <!-- Prev / Next Navigation -->
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="prev-mod-btn" ${m.id === 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>Previous</span>
+          </button>
+          <button type="button" id="next-mod-btn" ${m.id === MODULES.length ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-cyan-600 text-white text-sm font-semibold disabled:opacity-40 hover:opacity-90 transition-opacity flex items-center gap-1.5">
+            <span>Next Module</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+
+      lucide.createIcons();
+    }
+
+    function renderProblemsBank() {
+      const { search, platform, difficulty, category } = state.filter;
+      const q = search.trim().toLowerCase();
+      const filtered = PROBLEMS.filter(p => {
+        if (platform !== 'All' && p.platform !== platform) return false;
+        if (difficulty !== 'All' && p.difficulty !== difficulty) return false;
+        if (category !== 'All' && p.category !== category) return false;
+        if (q && !(`${p.title} ${p.category} ${p.number} ${p.hint}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('problems-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500">No problems match your filters. Try clearing the search!</div>`;
+      } else {
+        grid.innerHTML = filtered.map(renderProblemCard).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function renderCheatSheet() {
+      const grid = document.getElementById('cheatsheet-grid');
+      grid.innerHTML = CHEATSHEET.map(card => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-base text-slate-900 dark:text-white">${card.title}</h2>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300">${card.tag}</span>
+          </div>
+          <ul class="space-y-2.5">
+            ${card.items.map(it => `
+              <li class="text-sm text-slate-700 dark:text-slate-300 flex items-start gap-2">
+                <span class="text-cyan-500 font-bold">•</span>
+                <span>${it}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      applyTheme();
+      updateProgressUI();
+      renderNavTabs();
+      renderSidebar();
+      renderActiveModule();
+      renderProblemsBank();
+      renderCheatSheet();
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // 5. EVENT LISTENERS (Delegated & Direct)
+    // ==========================================
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileSidebar(true));
+    document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleMobileSidebar(false));
+    document.getElementById('mobile-backdrop').addEventListener('click', () => toggleMobileSidebar(false));
+
+    document.getElementById('brand-home').addEventListener('click', () => {
+      state.activeView = 'learn';
+      renderNavTabs();
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+
+    });
+
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      state.completedModules = [];
+      state.solvedProblems = [];
+      state.quizAnswers = {};
+
+      renderAll();
+      showToast('Progress reset!');
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeView = btn.dataset.view;
+        renderNavTabs();
+        if (state.activeView === 'problems') renderProblemsBank();
+      });
+    });
+
+    document.getElementById('module-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.module-nav-btn');
+      if (!btn) return;
+      state.activeModuleId = Number(btn.dataset.moduleId);
+
+      renderSidebar();
+      renderActiveModule();
+      toggleMobileSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Delegated clicks inside module-content & problems-grid
+    document.addEventListener('click', (e) => {
+      // Mark module complete
+      if (e.target.closest('#toggle-module-complete')) {
+        const id = state.activeModuleId;
+        if (state.completedModules.includes(id)) {
+          state.completedModules = state.completedModules.filter(x => x !== id);
+        } else {
+          state.completedModules.push(id);
+          showToast('Module marked complete!');
+        }
+
+        updateProgressUI();
+        renderSidebar();
+        renderActiveModule();
+        return;
+      }
+
+      // Copy module code
+      if (e.target.closest('#copy-module-code')) {
+        const m = MODULES.find(mod => mod.id === state.activeModuleId);
+        if (m) copyText(m.code, 'Go snippet copied!');
+        return;
+      }
+
+      // Quiz option
+      const quizBtn = e.target.closest('.quiz-opt-btn');
+      if (quizBtn) {
+        state.quizAnswers[state.activeModuleId] = Number(quizBtn.dataset.quizOpt);
+
+        renderActiveModule();
+        return;
+      }
+
+      // Prev / Next module
+      if (e.target.closest('#prev-mod-btn') && state.activeModuleId > 1) {
+        state.activeModuleId--;
+
+        renderSidebar();
+        renderActiveModule();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (e.target.closest('#next-mod-btn') && state.activeModuleId < MODULES.length) {
+        state.activeModuleId++;
+
+        renderSidebar();
+        renderActiveModule();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Jump to all problems
+      if (e.target.closest('#jump-all-problems')) {
+        state.activeView = 'problems';
+        renderNavTabs();
+        renderProblemsBank();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Toggle Problem Solved
+      const solveBtn = e.target.closest('.solve-toggle-btn');
+      if (solveBtn) {
+        const pid = solveBtn.dataset.solveId;
+        if (state.solvedProblems.includes(pid)) {
+          state.solvedProblems = state.solvedProblems.filter(x => x !== pid);
+        } else {
+          state.solvedProblems.push(pid);
+          showToast('Nice! Problem marked solved.');
+        }
+
+        updateProgressUI();
+        renderActiveModule();
+        renderProblemsBank();
+        return;
+      }
+
+      // Toggle Problem Solution
+      const solBtn = e.target.closest('.toggle-sol-btn');
+      if (solBtn) {
+        const pid = solBtn.dataset.toggleSol;
+        const box = document.getElementById(`sol-box-${pid}`);
+        if (box) box.classList.toggle('hidden');
+        return;
+      }
+
+      // Copy Problem Solution
+      const copyProbBtn = e.target.closest('.copy-prob-btn');
+      if (copyProbBtn) {
+        const pid = copyProbBtn.dataset.copyProb;
+        const prob = PROBLEMS.find(p => p.id === pid);
+        if (prob) copyText(prob.solution, 'Go solution copied!');
+      }
+    });
+
+    // Filters on Problems Bank
+    ['filter-search', 'filter-platform', 'filter-difficulty', 'filter-category'].forEach(id => {
+      const el = document.getElementById(id);
+      const evt = id === 'filter-search' ? 'input' : 'change';
+      el.addEventListener(evt, () => {
+        state.filter.search = document.getElementById('filter-search').value;
+        state.filter.platform = document.getElementById('filter-platform').value;
+        state.filter.difficulty = document.getElementById('filter-difficulty').value;
+        state.filter.category = document.getElementById('filter-category').value;
+        renderProblemsBank();
+      });
+    });
+
+    // Init
+
+    renderAll();
+  </script>
+<script>window.goPathshalaProgress = {bucket:"modules",read:()=>({completedModules:state.completedModules,solvedProblems:state.solvedProblems,quizAnswers:state.quizAnswers}),write(progress){state={...state,...progress};renderAll();},clear(){this.write({completedModules:[],solvedProblems:[],quizAnswers:{}});}};</script>
+<script src="/account.js" defer></script>
+<footer class="site-info"><a href="/">GoPathshala</a><a href="/about/">About the course</a><a href="/privacy/">Privacy and advertising</a></footer>
+<script src="/lesson-console.js" defer></script>
+</body>
+</html>
+

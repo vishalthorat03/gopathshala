@@ -1,0 +1,24 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find the complete range of a duplicate key | GoPathshala</title><meta name="description" content="Given a sorted integer slice, return the half-open interval [first, end) containing all copies of a target. For an absent key, return the empty range at its insertion point."><link rel="canonical" href="https://gopathshala.pages.dev/practice/find-the-complete-range-of-a-duplicate-key/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><script src="/shikshak-client.js" defer></script></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/practice/">Practice</a><a href="/search/">Search</a><a href="/shikshak/">GoShikshak</a></nav></header><main id="main"><p><a href="/practice/">All practice problems</a> · <a href="/topics/algorithm-complexity-and-binary-search/">Read the topic guide</a></p><h1>Find the complete range of a duplicate key</h1><p class="result-kind">Intermediate</p><section class="study-card"><h2>Problem</h2><p>Given a sorted integer slice, return the half-open interval [first, end) containing all copies of a target. For an absent key, return the empty range at its insertion point.</p><h2>Common trap</h2><p>Two boundary searches are needed because an arbitrary matching index says nothing about the boundaries. Searching for target+1 can overflow for the largest integer. Search directly with the greater-than predicate.</p><details><summary>Show a hint</summary><p>Use sort.Search twice with predicates that change from false to true exactly once.</p></details><h2>Complexity</h2><p>O(log n) time and O(1) extra space.</p><details><summary>Reveal Go solution and tests</summary><p>Save as example_test.go and run <code>go test example_test.go</code>.</p><pre><code id="study-code">package main
+import (
+ &quot;sort&quot;
+ &quot;testing&quot;
+)
+
+func equalRange(xs []int, target int) (int, int) {
+ first := sort.Search(len(xs), func(i int) bool { return xs[i] &gt;= target })
+ end := sort.Search(len(xs), func(i int) bool { return xs[i] &gt; target })
+ return first, end
+}
+
+func TestEqualRange(t *testing.T) {
+ limit := int(^uint(0) &gt;&gt; 1)
+ for _, c := range []struct{ xs []int; key, lo, hi int }{
+  {[]int{1, 4, 4, 4, 8}, 4, 1, 4},
+  {[]int{1, 4, 8}, 5, 2, 2},
+  {nil, 5, 0, 0},
+  {[]int{0, limit, limit}, limit, 1, 3},
+ } {
+  lo, hi := equalRange(c.xs, c.key)
+  if lo != c.lo || hi != c.hi { t.Errorf(&quot;%v: got [%d,%d), want [%d,%d)&quot;, c.xs, lo, hi, c.lo, c.hi) }
+ }
+}</code></pre><button type="button" data-copy>Copy example</button><p id="copy-feedback" role="status"></p></details></section><section class="study-card"><h2>References</h2><p>Learn Data Structures and Algorithms with Golang, chapter 8 · PDF pp. 229–232, sorting context</p><ul><li><a href="https://pkg.go.dev/sort#Search">Official technical reference</a></li><li><a href="/topics/algorithm-complexity-and-binary-search/">GoPathshala worked lesson</a></li></ul></section></main><footer><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>

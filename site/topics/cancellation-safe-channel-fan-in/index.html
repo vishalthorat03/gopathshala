@@ -1,0 +1,41 @@
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cancellation-safe channel fan-in | GoPathshala</title><meta name="description" content="Merge multiple Go channels, preserve ownership, and stop forwarders when the consumer leaves"><link rel="canonical" href="https://gopathshala.pages.dev/topics/cancellation-safe-channel-fan-in/"><link rel="icon" href="/gopathshala-icon.png"><link rel="stylesheet" href="/shikshak.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Cancellation-safe channel fan-in","description":"Merge multiple Go channels, preserve ownership, and stop forwarders when the consumer leaves","url":"https://gopathshala.pages.dev/topics/cancellation-safe-channel-fan-in/","inLanguage":"en-IN"}</script><script src="/shikshak-client.js" defer></script></head><body class="study-page"><header class="study-header"><a class="study-brand" href="/"><img src="/gopathshala-icon.png" width="32" height="32" alt="">GoPathshala</a><nav aria-label="Study navigation"><a href="/">Course</a><a href="/topics/">Deep dives</a><a href="/questions/">Engineering Q&amp;A</a><a href="/search/">Search</a><a href="/shikshak/">GoShikshak</a></nav></header><main id="main"><p><a href="/topics/">All deep dives</a></p><h1>Cancellation-safe channel fan-in</h1><p class="study-lead">Merge multiple Go channels, preserve ownership, and stop forwarders when the consumer leaves</p><nav aria-label="On this page"><ul class="section-jumps"><li><a href="#concept">Concept</a></li><li><a href="#worked">Worked example</a></li><li><a href="#code">Code</a></li><li><a href="#practice">Practice lab</a></li><li><a href="#references">References</a></li></ul></nav><section class="study-card" id="concept"><h2>What it means</h2><p>Fan-in reads several producer channels and forwards their values to one shared output. Forwarding goroutines allow a ready producer to proceed while another is idle.</p><h2>Where to use it</h2><p>Use it to merge results from independent data sources. If the consumer stops early, cancel the shared context so both forwarders and any cooperating producers can exit.</p><h2>Trade-offs and common mistakes</h2><p>Only the coordinator closes the output, after forwarding goroutines are done. An individual producer can close its own input but must not close the shared output.</p></section><section class="study-card worked-lesson" id="worked"><h2>Trace one fast source and one delayed source</h2><p>The first input holds 12 and the second holds 30. Either forwarder can win the send, so output order is unspecified. The example uses addition, which is order-independent. After input closure, each worker exits; the coordinator closes output, letting the range end.</p><h3>Why it behaves this way</h3><p>The book introduces one forwarder per source. Here closed-input handling and context-aware sending make the finite lifecycle explicit. If your producer can block writing into the input, have it observe the same cancellation signal too.</p></section><section class="study-card" id="code"><h2>Runnable Go program</h2><button type="button" data-copy>Copy example</button><pre><code id="study-code">package main
+import (
+ &quot;context&quot;
+ &quot;fmt&quot;
+ &quot;sync&quot;
+)
+func merge(ctx context.Context, inputs ...&lt;-chan int) &lt;-chan int {
+ out := make(chan int)
+ var workers sync.WaitGroup
+ for _, input := range inputs {
+  workers.Add(1)
+  go func(in &lt;-chan int) {
+   defer workers.Done()
+   for {
+    select {
+    case &lt;-ctx.Done(): return
+    case value, ok := &lt;-in:
+     if !ok { return }
+     select {
+     case &lt;-ctx.Done(): return
+     case out &lt;- value:
+     }
+    }
+   }
+  }(input)
+ }
+ go func() { workers.Wait(); close(out) }()
+ return out
+}
+func main() {
+ ctx, cancel := context.WithCancel(context.Background())
+ defer cancel()
+ first, second := make(chan int, 1), make(chan int, 1)
+ first &lt;- 12
+ second &lt;- 30
+ close(first)
+ close(second)
+ total := 0
+ for value := range merge(ctx, first, second) { total += value }
+ fmt.Println(total)
+}</code></pre><p id="copy-feedback" role="status"></p><p><a href="https://go.dev/play/">Open the official Go Playground</a> and paste the program to compile and run it.</p></section><section class="study-card" id="practice"><h2>Practice lab</h2><p><a href="/practice/exit-a-channel-forwarder-after-the-consumer-leaves/">Try the coding problem and check your solution</a></p><p>Change main to receive one value, cancel, and drain until output closes. Make one input remain open without a sender and verify that cancellation still ends all forwarders.</p><h2>Interview question</h2><p>Why put a cancellation case around the send as well as the receive?</p><details><summary>Reveal the answer</summary><p>A forwarder may already hold an item when the caller stops reading. It needs to stop waiting on the output even though its input receive succeeded.</p></details><h2>Quick check</h2><form data-quiz><fieldset><legend>Why put a cancellation case around the send as well as the receive?</legend><label><input type="radio" name="choice" value="wrong" required> The runtime automatically resolves this in all cases.</label><label><input type="radio" name="choice" value="right" required> A forwarder may already hold an item when the caller stops reading. It needs to stop waiting on the output even though its input receive succeeded.</label><button>Check answer</button></fieldset><p role="status"></p></form></section><section class="study-card" id="references"><h2>References and related practice</h2><p><strong>Book reference</strong> Hands-On Software Architecture with Golang, chapter 6 · PDF pp. 234–235</p><p>Page numbers refer to the supplied PDF. Explanations, examples and exercises are original.</p><ul><li><a href="https://go.dev/blog/pipelines">Official reference</a></li><li><a href="/questions/#builds-and-backend">Related engineering questions</a></li><li><a href="/shikshak/?topic=cancellation-safe-channel-fan-in">Ask GoShikshak about this topic</a></li></ul></section></main><footer><a href="/about/">About</a><a href="/privacy/">Privacy</a></footer></body></html>
